@@ -1,141 +1,143 @@
-# BTL — Phân loại và truy xuất abstract y khoa
+# MedFind - Gợi ý và tìm abstract y khoa
 
-Đã hoàn thành **Giai đoạn 1** (dữ liệu) và **Giai đoạn 2** (phân loại Naive Bayes). KNN, API và website chưa triển khai.
+Bài cuối kì ứng dụng **Naive Bayes + KNN** trên dataset `TimSchopf/medical_abstracts`. Website chạy tại máy, tìm trong **4.699 abstract tiếng Anh** thuộc năm nhóm bệnh. Có thể nhập tiếng Việt hoặc tiếng Anh; một số câu triệu chứng ngắn được chuyển sang từ khóa bằng bảng thuật ngữ tại máy, còn truy vấn tiếng Việt khác được dịch qua MyMemory trước khi xử lý bằng NB/KNN. Không yêu cầu GPU hay API key.
 
-## Nguồn dữ liệu đã chọn
+## Mở demo
 
-- Dataset: [TimSchopf/medical_abstracts](https://huggingface.co/datasets/TimSchopf/medical_abstracts)
-- Quy mô: 14.438 abstract tiếng Anh
-- Định dạng trên Hugging Face: Parquet
-- Giấy phép: CC BY-SA 3.0
-- Không cần tài khoản, token hoặc email
+Khi backend đang chạy, mở <http://127.0.0.1:8000> để sử dụng ngay.
 
-Nguồn này phù hợp trực tiếp với phân loại và truy xuất văn bản. Dataset có năm lớp:
+1. Mở địa chỉ trên trong trình duyệt.
+2. Nhập truy vấn tiếng Việt có dấu hoặc tiếng Anh, chọn ngôn ngữ nếu cần, rồi chọn **Tìm tài liệu**. Các nút chủ đề mẫu dùng truy vấn tiếng Việt.
+3. Xem nhóm bệnh NB gợi ý và các abstract KNN tìm được; bấm **Đọc abstract** hoặc **Tìm tài liệu tương tự**.
 
-1. `Neoplasms`
-2. `Digestive system diseases`
-3. `Nervous system diseases`
-4. `Cardiovascular diseases`
-5. `General pathological conditions`
+Không dùng script bấm đúp. Nếu cần khởi động lại sau khi tắt máy, dùng lệnh terminal bên dưới. Lần chuẩn bị đầu cần Internet để tải Python portable khoảng 11 MB và dữ liệu. Python được đặt trong `.runtime/`, không sửa Python hệ thống. Sau khi chuẩn bị, tìm bằng tiếng Anh hoạt động offline; dịch truy vấn tiếng Việt cần Internet.
 
-Do dùng nhãn gốc của dataset để đảm bảo tính học thuật, phạm vi được điều chỉnh từ sáu chuyên khoa tự gán nhãn xuống năm nhóm bệnh có nhãn sẵn.
+Cổng mặc định là 8000. Dừng server chạy trong terminal bằng `Ctrl+C`.
 
-## Cấu trúc
+## Luồng hoạt động
 
 ```text
-btl/
-├── backend/
-│   ├── data/
-│   │   ├── raw/                       # dữ liệu tải từ Hugging Face
-│   │   └── processed/                 # dữ liệu đã xử lý
-│   ├── scripts/
-│   │   ├── download_huggingface.py   # tải dataset bằng hai request
-│   │   └── prepare_dataset.py         # làm sạch, cân bằng, chia tập
-│   └── tests/
-├── Makefile
-└── README.md
+Chuẩn bị một lần:
+CSV nguồn -> chuẩn hóa, loại trùng/nhãn xung đột -> chia train/validation/test
+          -> chọn NB trên validation -> fit lại train + validation -> đánh giá test
+          -> fit TF-IDF cho KNN -> đánh giá truy xuất -> lưu model và chỉ mục
+
+Mỗi lượt tìm:
+Web -> truy vấn tiếng Việt -> bảng thuật ngữ ngắn / MyMemory dịch sang tiếng Anh
+    -> truy vấn tiếng Anh -> TF-IDF -> Naive Bayes gợi ý nhóm bệnh
+                                  -> KNN/cosine tìm top-k -> web hiển thị kết quả
 ```
 
-## Chạy pipeline
+- **Naive Bayes** phân loại nội dung truy vấn vào nhóm bệnh.
+- **KNN** tìm k láng giềng gần nhất theo cosine của vector TF-IDF chuẩn hóa L2. Postings giúp tính nhanh điểm cosine chính xác, không thay thuật toán bằng tìm kiếm xấp xỉ.
+- Mặc định tìm toàn kho; lọc nhóm do người dùng chọn. NB không tự loại tài liệu ngoài nhóm gợi ý.
+- Chọn một abstract để tìm tương tự sẽ loại chính abstract đó khỏi kết quả.
+- Model được nạp khi khởi động; không huấn luyện hay fit IDF mỗi lần tìm.
 
-Yêu cầu Python 3.11 trở lên. Pipeline chỉ dùng Python standard library.
+## Truy vấn tiếng Việt
 
-```bash
-cd /home/dev/btl
-make test
-make download
-make prepare
-```
+- Chọn `Tự nhận diện`, `Tiếng Việt` hoặc `English`. Nhận diện tự động dựa trên dấu tiếng Việt và một số cụm từ phổ biến; nếu nhận diện sai, chọn ngôn ngữ bằng tay. Nên viết có dấu.
+- Ví dụ: `điều trị tăng huyết áp` được dịch thành `treatment of hypertension`, sau đó cùng bản dịch này được đưa vào cả NB và KNN.
+- Web hiển thị bản dịch và nút sửa để tìm lại bằng tiếng Anh. Abstract kết quả giữ nguyên tiếng Anh.
+- Sáu câu triệu chứng đơn giản (`đau bụng`, `đau đầu`, `đau ngực`, `khó thở`, `tiêu chảy`, `buồn nôn`, có thể kèm `tôi bị`) dùng bảng thuật ngữ tại máy, hỗ trợ cả dạng không dấu. Ví dụ `tôi bị đau bụng` → `abdominal pain`; không suy ra bệnh từ bảng thuật ngữ. Câu có vị trí, thời gian, phủ định hoặc nhiều triệu chứng vẫn đi qua dịch vụ để giữ toàn bộ nội dung.
+- MyMemory nhận các truy vấn tiếng Việt khác. Đây là dịch vụ trực tuyến; không chạy mô hình dịch trong backend. Backend kiểm tra bản dịch có giữ sáu thuật ngữ trên khi chúng xuất hiện trong câu gốc; nếu mất thuật ngữ, thử bản dịch thay thế khớp toàn bộ câu gốc hoặc báo lỗi trước NB/KNN. Kiểm tra này không bảo đảm ý nghĩa, phủ định hay mọi thuật ngữ y khoa đều được dịch đúng.
+- API giới hạn 500 byte UTF-8 mỗi truy vấn dịch; hạn mức ẩn danh theo tài liệu nhà cung cấp là 5.000 ký tự/ngày. Bản dịch thành công được cache trong bộ nhớ tiến trình (tối đa 128 câu); không tự ghi lịch sử truy vấn ra file. Khi mất mạng hoặc hết hạn mức, web báo lỗi và cho phép dùng tiếng Anh, không âm thầm tìm bằng các token tiếng Việt.
+- Nguồn: [đặc tả API MyMemory](https://mymemory.translated.net/doc/spec.php), [hạn mức sử dụng](https://mymemory.translated.net/doc/usagelimits.php).
 
-`make download` tải hai file CSV train/test từ repository chính thức của tác giả, được liên kết ngay trên dataset card Hugging Face, sau đó hợp nhất thành:
+## Phạm vi dữ liệu
 
-```text
-backend/data/raw/medical_abstracts.jsonl
-```
+Nguồn: [Medical Abstracts trên Hugging Face](https://huggingface.co/datasets/TimSchopf/medical_abstracts), CSV từ [repository tác giả](https://github.com/sebischair/Medical-Abstracts-TC-Corpus). Giấy phép dữ liệu được khai báo là CC BY-SA 3.0; ghi nguồn khi sử dụng và tuân thủ điều kiện giấy phép.
 
-Cách tải này không gọi API `/rows` theo từng 100 dòng, nhờ đó tránh lỗi `HTTP 429: Too Many Requests`. Nếu máy chủ yêu cầu chờ, script đọc `Retry-After` và tự thử lại. File đầu ra được ghi qua file `.part` để không để lại dataset hỏng nếu tải thất bại.
+14.438 dòng nguồn -> loại 6.140 dòng có cùng nội dung xuất hiện dưới nhiều nhãn -> 8.298 dòng -> giới hạn tối đa 1.000/lớp -> **4.699 dòng**.
 
-`make prepare` lấy tối đa 1.000 tài liệu mỗi lớp và chia lại có phân tầng theo tỷ lệ xấp xỉ 70/15/15. Thay giới hạn bằng:
+| Nhóm | Train | Validation | Test |
+|---|---:|---:|---:|
+| Tim mạch | 700 | 150 | 150 |
+| Tiêu hóa | 489 | 104 | 106 |
+| Bệnh lý chung | 700 | 150 | 150 |
+| Khối u | 700 | 150 | 150 |
+| Thần kinh | 700 | 150 | 150 |
+| **Tổng** | **3.289** | **704** | **706** |
 
-```bash
-make prepare MAX_PER_CATEGORY=500
-```
+Chia lại có phân tầng, seed 42; giữ split/dòng nguồn để truy vết. Đây là thiết lập nội bộ sau lọc và chia lại, không phải split benchmark gốc. Chỉ mục phục vụ demo chứa cả 4.699 abstract; kho đánh giá KNN chỉ có train + validation.
 
-Để kiểm tra nhanh với 100 dòng từ mỗi split nguồn:
+Nguồn chứa abstract, không có bài toàn văn, PMID/DOI/năm xuất bản riêng. Trường tiêu đề được suy ra từ phần đầu abstract, không bảo đảm là tiêu đề bài báo gốc. Nội dung và nhãn là tiếng Anh.
 
-```bash
-make sample
-```
+## Kết quả đã kiểm chứng
 
-## Đầu ra
+Thực nghiệm NB/KNN chạy ngày 17/11/2026; kiểm thử bản sửa dịch mới nhất chạy ngày 18/11/2026. PDF là bản tổng hợp ngày 17/11; thay đổi mới hơn xem báo cáo sửa lỗi được liên kết bên dưới.
 
-Thư mục `backend/data/processed/` chứa:
-
-- `all.jsonl`: toàn bộ dữ liệu kèm trường `split`;
-- `train.jsonl`, `validation.jsonl`, `test.jsonl`;
-- `summary.json`: thống kê dữ liệu và bản ghi bị loại;
-- `manual_label_review.csv`: mẫu để kiểm tra nhãn thủ công.
-
-## Kiểm tra dữ liệu
-
-```bash
-make audit
-```
-
-Lệnh kiểm tra ID trùng, nội dung trùng giữa các split, trường bắt buộc, phân bố lớp và độ dài abstract. Kết quả:
-
-- `backend/data/processed/dataset_manifest.json`
-- `backend/reports/data_audit.json`
-- `backend/reports/class_distribution.csv`
-- `backend/reports/class_distribution.svg`
-- `backend/reports/abstract_length_stats.csv`
-
-## Naive Bayes
-
-Chạy toàn bộ 27 thí nghiệm và huấn luyện mô hình cuối:
-
-```bash
-make train
-```
-
-Ba họ mô hình được so sánh:
-
-| Mô hình | Đặc trưng |
+| Phần | Kết quả |
 |---|---|
-| NB-1 | Count unigram |
-| NB-2 | TF-IDF unigram |
-| NB-3 | TF-IDF unigram + bigram |
+| Audit | PASS; không trùng ID hay nội dung chuẩn hóa giữa các tập |
+| Unit/integration tests | 35/35 đạt, gồm luồng dịch, kiểm tra thuật ngữ và lỗi dịch vụ |
+| NB: Accuracy test | 0,777620 (549/706 mẫu) |
+| NB: Macro F1 test | 0,780375 |
+| KNN: tỷ lệ cùng nhãn trung bình trong top 5 | 0,640793 |
+| KNN: top 1 cùng nhãn | 0,694051 |
+| Kiểm tra HTTP với dữ liệu thật | 10 truy vấn; tìm, lọc, xem chi tiết, gợi ý tương tự và từ chối input rỗng/ngoài từ vựng |
 
-Lưới tham số gồm `min_df ∈ {2,3,5}` và `alpha ∈ {0.1,0.5,1.0}`. Cấu hình được chọn hoàn toàn bằng Macro F1 trên validation; test chỉ được dùng một lần sau khi đã chọn mô hình.
+Đã chạy lại toàn bộ 27 cấu hình NB. Cấu hình chọn: TF-IDF unigram, `min_df=2`, `alpha=0.1`. Vocabulary/IDF chỉ học từ train khi chọn cấu hình; sau đó mô hình cuối fit trên train + validation, không dùng test để chọn tham số.
 
-Kết quả hiện tại:
+KNN dùng 706 abstract test làm truy vấn, 3.993 abstract train + validation làm kho và tập fit TF-IDF. Các chỉ số cùng nhãn là **proxy**, chưa phải Precision@5 theo đánh giá liên quan của con người. Chưa có chuyên gia kiểm tra toàn bộ nhãn/chất lượng tìm kiếm. Ngày 18/11/2026 đã kiểm tra trên Chrome luồng `tôi bị đau bụng` → `abdominal pain`, nguồn bảng thuật ngữ tại máy và nhóm gợi ý `Hệ tiêu hóa`; không coi đây là xác minh toàn bộ giao diện hay độ liên quan tài liệu.
 
-| Chỉ số test | Giá trị |
-|---|---:|
-| Accuracy | 0,7776 |
-| Macro Precision | 0,7803 |
-| Macro Recall | 0,7829 |
-| Macro F1 | 0,7804 |
+Sửa lỗi dịch ngày 18/11/2026: MyMemory thực tế trả `I'm studying` cho `tôi bị đau bụng`. Đã bổ sung bảng thuật ngữ và chặn bản dịch mất thuật ngữ trước khi tìm; **35/35 unit/integration tests đạt**. Chi tiết và giới hạn: [báo cáo sửa lỗi](docs/sua_loi_dich_2026-11-18.md).
 
-Mô hình tốt nhất là NB-2, TF-IDF unigram, `min_df=2`, `alpha=0.1`. Artifact nằm tại `backend/artifacts/naive_bayes_model.pkl`; toàn bộ kết quả và confusion matrix nằm trong `backend/reports/`.
+Kết quả chi tiết: `backend/reports/nb_test_metrics.json`, `knn_metrics.json`, `verification.json`, `demo_queries.json`, confusion matrix và các CSV. Báo cáo cũ trong `docs/` là lịch sử; xem `docs/bao_cao_hoan_thien.md` cho trạng thái mới.
 
-Thử dự đoán:
+## Chạy từ terminal
 
-```bash
-make predict QUERY="coronary artery disease and myocardial infarction treatment"
+Backend/web chỉ dùng **Python standard library, Python 3.11+**. Không cần `pip install` để sử dụng ứng dụng.
+
+```powershell
+# Tại thư mục chứa README
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bootstrap_python.ps1
+.\.runtime\python\python.exe run_pipeline.py
+.\.runtime\python\python.exe -m server
 ```
 
-Implementation hiện tại dùng Python standard library để chạy được trong môi trường không có NumPy/scikit-learn. Công thức là TF-IDF chuẩn hóa L2 và Multinomial Naive Bayes với additive smoothing; engine sử dụng được ghi trong metadata của model và báo cáo.
+Hoặc với Python đã cài:
 
-## Quy tắc xử lý
+```powershell
+python run_pipeline.py
+cd backend
+python -m server
+```
 
-- Bỏ abstract dưới 80 ký tự và title dưới 10 ký tự.
-- Loại trùng theo PMID/DOI nếu có và toàn bộ nội dung chuẩn hóa. Không dùng title suy diễn của dataset này làm khóa trùng vì nhiều abstract mở đầu bằng cùng một tiêu đề section như `BACKGROUND`.
-- Loại toàn bộ nhóm abstract xuất hiện dưới nhiều nhãn và báo là `ambiguous_multilabel_content`; không giữ ngẫu nhiên một nhãn và không để cùng nội dung lọt vào nhiều tập.
-- Cân bằng bằng cách giới hạn số tài liệu tối đa ở từng lớp với seed `42`.
-- Chia độc lập trong từng lớp để cả ba tập có phân bố nhãn tương tự.
-- Giữ `source_split` và `source_row` để truy vết về dữ liệu nguồn.
-- Trường `title` được lấy từ câu đầu tiên vì dataset gốc lưu title và abstract chung trong `medical_abstract`.
+Chỉ tải lại dữ liệu nguồn khi muốn: `python run_pipeline.py --refresh`.
 
-Khi sử dụng dataset trong báo cáo hoặc sản phẩm phái sinh, cần ghi nguồn tác giả và tuân thủ điều kiện chia sẻ tương tự của giấy phép CC BY-SA 3.0.
+Repo chỉ lưu code, cấu hình và báo cáo. Dữ liệu, model `.pkl` và chỉ mục tìm kiếm được tạo lại bằng `run_pipeline.py` sau khi clone; các file sinh ra này không đưa lên Git.
 
+Chạy kiểm thử bằng Python portable từ thư mục gốc:
+
+```powershell
+.\.runtime\python\python.exe -m unittest discover -s backend\tests -v
+```
+
+## Cấu trúc code
+
+```text
+backend/
+  ml/             # TF-IDF, NB, KNN, huấn luyện và tạo chỉ mục
+  scripts/        # tải, chuẩn bị, audit và xác minh kết quả
+  tests/          # thuật toán, dữ liệu, service và HTTP
+  service.py      # kết nối NB với tìm kiếm
+  server.py       # API và phục vụ frontend
+  data/           # dữ liệu raw/processed, không đưa vào Git
+  artifacts/      # model NB và chỉ mục KNN
+  reports/        # số liệu, bảng và biểu đồ
+frontend/         # một trang HTML/CSS/JavaScript
+scripts/          # chuẩn bị Python portable khi cần
+tools/            # tạo PDF, không phải dependency của web
+docs/             # kế hoạch, review và báo cáo hoàn thiện
+output/pdf/       # kế hoạch và kết quả dạng PDF
+```
+
+## API phục vụ demo
+
+- `GET /api/health`, `GET /api/meta`
+- `GET /api/search?q=...&k=5&category=...&lang=auto` (`category` tùy chọn, `k` từ 1 đến 20; `lang` là auto/vi/en)
+- `GET /api/documents/<id>`
+- `GET /api/similar?id=...&k=5`
+
+Quy mô đã chốt là demo môn học trên máy cá nhân. Kế hoạch ở `docs/ke_hoach_hoan_thien.md`, hướng dẫn trình bày ở `docs/kich_ban_demo.md`.

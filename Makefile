@@ -1,7 +1,7 @@
 PYTHON ?= python3
 MAX_PER_CATEGORY ?= 1000
 
-.PHONY: test download sample prepare audit train stage2 predict
+.PHONY: test download sample prepare audit train stage2 predict search-index verify web all
 
 test:
 	cd backend && $(PYTHON) -m unittest discover -s tests -v
@@ -26,4 +26,16 @@ stage2: test audit train
 
 predict:
 	cd backend && $(PYTHON) -m ml.predict_nb "$(QUERY)"
+
+search-index:
+	cd backend && $(PYTHON) -m ml.build_search
+
+verify:
+	cd backend && $(PYTHON) scripts/verify_project.py
+
+web:
+	cd backend && $(PYTHON) -m server
+
+all:
+	$(PYTHON) run_pipeline.py
 

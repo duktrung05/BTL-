@@ -1,0 +1,36 @@
+{
+  "created_at_utc": "2026-11-17T16:34:03.464316+00:00",
+  "algorithm": "Exact KNN, L2 TF-IDF, cosine similarity, k=5",
+  "fit_and_reference_splits": [
+    "train",
+    "validation"
+  ],
+  "reference_documents": 3993,
+  "test_queries": 706,
+  "same_label_at_5": 0.640793,
+  "top1_same_label_rate": 0.694051,
+  "mean_latency_ms": 21.372,
+  "interpretation": "Source-label agreement proxy; not human-judged topical relevance or clinical validation.",
+  "per_category": {
+    "Cardiovascular diseases": {
+      "queries": 150,
+      "same_label_at_5": 0.742667
+    },
+    "Digestive system diseases": {
+      "queries": 106,
+      "same_label_at_5": 0.654717
+    },
+    "General pathological conditions": {
+      "queries": 150,
+      "same_label_at_5": 0.406667
+    },
+    "Neoplasms": {
+      "queries": 150,
+      "same_label_at_5": 0.762667
+    },
+    "Nervous system diseases": {
+      "queries": 150,
+      "same_label_at_5": 0.641333
+    }
+  }
+}

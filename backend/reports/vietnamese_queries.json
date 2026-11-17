@@ -1,0 +1,79 @@
+{
+  "created_at_utc": "2026-11-17T17:23:20.922647+00:00",
+  "provider": "Medical glossary + MyMemory vi-en",
+  "checks": [
+    {
+      "query": "điều trị tăng huyết áp",
+      "english": "treatment of hypertension",
+      "prediction": "Cardiovascular diseases",
+      "engine": "MyMemory vi-en",
+      "results": 5,
+      "top1": "DOC_9254e95de974",
+      "status": "PASS"
+    },
+    {
+      "query": "điều trị loét dạ dày",
+      "english": "treatment of gastric ulcers",
+      "prediction": "Digestive system diseases",
+      "engine": "MyMemory vi-en",
+      "results": 5,
+      "top1": "DOC_2e8389375c47",
+      "status": "PASS"
+    },
+    {
+      "query": "ung thư vú và hóa trị",
+      "english": "breast cancer and chemotherapy",
+      "prediction": "Neoplasms",
+      "engine": "MyMemory vi-en",
+      "results": 5,
+      "top1": "DOC_c98025018881",
+      "status": "PASS"
+    },
+    {
+      "query": "động kinh và co giật",
+      "english": "epilepsy and seizures",
+      "prediction": "Nervous system diseases",
+      "engine": "MyMemory vi-en",
+      "results": 5,
+      "top1": "DOC_0be11ddba662",
+      "status": "PASS"
+    },
+    {
+      "query": "viêm gan và bệnh gan",
+      "english": "hepatitis and liver disease",
+      "prediction": "Digestive system diseases",
+      "engine": "MyMemory vi-en",
+      "results": 5,
+      "top1": "DOC_869923f63549",
+      "status": "PASS"
+    },
+    {
+      "query": "tôi bị đau bụng",
+      "english": "abdominal pain",
+      "prediction": "Digestive system diseases",
+      "engine": "Medical glossary vi-en",
+      "results": 5,
+      "top1": "DOC_cd5b198c7e87",
+      "status": "PASS"
+    },
+    {
+      "query": "toi bi dau bung",
+      "english": "abdominal pain",
+      "prediction": "Digestive system diseases",
+      "engine": "Medical glossary vi-en",
+      "results": 5,
+      "top1": "DOC_cd5b198c7e87",
+      "status": "PASS"
+    },
+    {
+      "query": "tôi bị đau đầu",
+      "english": "headache",
+      "prediction": "Nervous system diseases",
+      "engine": "Medical glossary vi-en",
+      "results": 5,
+      "top1": "DOC_1c78011296fe",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

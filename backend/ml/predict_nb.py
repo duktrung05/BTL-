@@ -5,6 +5,8 @@ import json
 import pickle
 from pathlib import Path
 
+from ml.retrieval import predict_category
+
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = BACKEND_DIR / "artifacts" / "naive_bayes_model.pkl"
@@ -21,9 +23,12 @@ def main() -> None:
     text = args.file.read_text(encoding="utf-8") if args.file else args.text
     with args.model.open("rb") as handle:
         bundle = pickle.load(handle)
-    vector = bundle["vectorizer"].transform([text])
-    category = bundle["classifier"].predict(vector)[0]
-    probabilities = bundle["classifier"].predict_proba(vector)[0]
+    try:
+        prediction = predict_category(bundle, text)
+    except ValueError as exc:
+        parser.error(str(exc))
+    category = prediction["category"]
+    probabilities = prediction["probabilities"]
     print(
         json.dumps(
             {

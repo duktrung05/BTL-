@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.py[cod]
@@ -8,4 +10,10 @@ backend/data/raw/*.jsonl
 backend/data/processed/*
 !backend/data/processed/.gitkeep
 .DS_Store
+.runtime/
+.demo.pid
+backend/artifacts/*.pkl
+backend/reports/demo_queries.json
+backend/reports/knn_test_queries.csv
+tmp/
 

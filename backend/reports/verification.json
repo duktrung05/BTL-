@@ -1,0 +1,13 @@
+{
+  "created_at_utc": "2026-11-17T16:34:06.082677+00:00",
+  "status": "PASS",
+  "python": "3.11.9",
+  "manifest_hashes_match": true,
+  "documents": 4699,
+  "nb_test_predictions_rechecked": 706,
+  "nb_metrics_match": true,
+  "http_demo_queries": 10,
+  "filter_detail_similar_checks": true,
+  "empty_and_oov_rejected": true,
+  "manual_relevance_review": "Not performed by a human expert; demo queries are functional checks."
+}

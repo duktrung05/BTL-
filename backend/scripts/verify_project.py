@@ -1,0 +1,98 @@
+"""Verify saved artifacts, held-out NB metrics, and the actual HTTP application."""
+
+import hashlib
+import json
+import sys
+import threading
+from datetime import datetime, timezone
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND))
+
+from ml.metrics import classification_metrics
+from server import make_handler
+from service import SearchService
+
+
+def main():
+    data_dir = BACKEND / "data/processed"
+    manifest = json.loads((data_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
+    for filename, expected in manifest["files"].items():
+        assert hashlib.sha256((data_dir / filename).read_bytes()).hexdigest() == expected["sha256"], filename
+    service = SearchService()
+    assert len(service.index.documents) == manifest["total_records"]
+    test = [json.loads(line) for line in (data_dir / "test.jsonl").read_text(encoding="utf-8").splitlines()]
+    vectors = service.bundle["vectorizer"].transform(row["abstract"] for row in test)
+    metrics = classification_metrics([row["category"] for row in test], service.bundle["classifier"].predict(vectors), service.bundle["classifier"].classes_)
+    stored = service.bundle["metadata"]["test_metrics"]
+    for name in ("accuracy", "macro_f1", "macro_precision", "macro_recall", "weighted_f1"):
+        assert metrics[name] == stored[name], name
+
+    examples = [
+        ("Tim mạch", "coronary artery disease hypertension blood pressure treatment"),
+        ("Tiêu hóa", "gastric ulcer liver disease digestive treatment"),
+        ("Khối u", "breast cancer tumor chemotherapy treatment"),
+        ("Thần kinh", "epilepsy brain seizure neurological treatment"),
+        ("Bệnh lý chung", "inflammation infection fever immune response"),
+        ("Tim mạch", "myocardial infarction coronary bypass surgery"),
+        ("Tiêu hóa", "Crohn disease inflammatory bowel colon"),
+        ("Khối u", "lung carcinoma cancer survival"),
+        ("Thần kinh", "Parkinson disease brain dopamine neurons"),
+        ("Bệnh lý chung", "wound healing inflammation tissue injury"),
+    ]
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(service))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    def get(path):
+        with urlopen(base + path, timeout=10) as response:
+            return json.load(response)
+
+    outputs = []
+    try:
+        assert get("/api/health")["application"] == "medfind"
+        for topic, query in examples:
+            response = get("/api/search?" + urlencode({"q": query, "k": 5}))
+            assert len(response["results"]) == 5
+            assert all(row["similarity"] > 0 for row in response["results"])
+            first = response["results"][0]
+            document = get("/api/documents/" + first["id"])
+            assert document["abstract"]
+            similar = get("/api/similar?" + urlencode({"id": first["id"]}))
+            assert first["id"] not in {row["id"] for row in similar["results"]}
+            filtered = get("/api/search?" + urlencode({"q": query, "category": first["category"]}))
+            assert all(row["category"] == first["category"] for row in filtered["results"])
+            outputs.append({"intended_topic": topic, "query": query, "prediction": response["prediction"], "results": response["results"], "elapsed_ms": response["elapsed_ms"]})
+        for query in ("", "!!!", "xyzzyqwerty"):
+            try:
+                get("/api/search?" + urlencode({"q": query}))
+                raise AssertionError("Expected invalid query rejection")
+            except HTTPError as error:
+                assert error.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    reports = BACKEND / "reports"
+    (reports / "demo_queries.json").write_text(json.dumps(outputs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    verification = {
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "PASS", "python": sys.version.split()[0],
+        "manifest_hashes_match": True, "documents": len(service.index.documents),
+        "nb_test_predictions_rechecked": len(test), "nb_metrics_match": True,
+        "http_demo_queries": len(outputs), "filter_detail_similar_checks": True,
+        "empty_and_oov_rejected": True,
+        "manual_relevance_review": "Not performed by a human expert; demo queries are functional checks.",
+    }
+    (reports / "verification.json").write_text(json.dumps(verification, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(verification, indent=2))
+
+
+if __name__ == "__main__":
+    main()
