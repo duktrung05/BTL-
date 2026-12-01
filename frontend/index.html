@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tìm abstract y khoa bằng Naive Bayes và KNN.">
+  <meta name="description" content="Tìm abstract y khoa theo từ khóa, ngữ nghĩa hoặc hybrid.">
   <title>MedFind · Tìm tài liệu y khoa</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <style>
     .translation-notice{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
-    .search-controls .language-field{flex:0 0 160px}
+    .search-controls{flex-wrap:wrap}
+    .search-controls .language-field{flex:1 1 135px}
+    .search-controls .mode-field{flex:1 1 155px}
+    .search-controls .count-field{flex:0 1 125px}
+    .use-notice{font-size:12px;line-height:1.6;color:var(--body);margin:14px 0 0}
+    .matched-passage{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--line);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
     .translation-info{border:1px solid var(--line);background:#fff;border-radius:10px;padding:16px 19px;margin-bottom:12px;font-size:12px;overflow-wrap:anywhere}
     .translation-info p{font-size:14px;line-height:1.7;margin:8px 0}
     .translation-info small{display:block;color:var(--muted);line-height:1.7;margin-bottom:6px}
@@ -20,7 +25,7 @@
 <body>
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="MedFind, trang chủ"><span class="brand-mark" aria-hidden="true">m<span>+</span></span>MedFind<span class="brand-note">Medical abstracts</span></a>
-    <span class="course-label">Naive Bayes & KNN</span>
+    <span class="course-label">Tra cứu học thuật</span>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
@@ -37,27 +42,29 @@
         <div class="search-controls">
           <div class="filter-field language-field"><label for="input-language">Ngôn ngữ nhập</label><select id="input-language"><option value="auto">Tự nhận diện</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
           <div class="filter-field"><label for="category">Nhóm bệnh</label><select id="category"><option value="">Tất cả nhóm bệnh</option></select></div>
+          <div class="filter-field mode-field"><label for="search-mode">Cách tìm</label><select id="search-mode"><option value="keyword">Từ khóa</option><option value="semantic" disabled>Ngữ nghĩa</option><option value="hybrid" disabled>Hybrid</option></select></div>
           <div class="filter-field count-field"><label for="limit">Số kết quả</label><select id="limit"><option value="5">5 kết quả</option><option value="10">10 kết quả</option><option value="20">20 kết quả</option></select></div>
           <button class="primary" id="search-button" type="submit">Tìm tài liệu <span aria-hidden="true">↗</span></button>
         </div>
       </form>
       <div class="examples"><span>Thử một chủ đề</span><button type="button" data-query="điều trị tăng huyết áp">Tim mạch</button><button type="button" data-query="điều trị loét dạ dày">Tiêu hóa</button><button type="button" data-query="ung thư vú và hóa trị">Ung thư</button><button type="button" data-query="động kinh và co giật">Thần kinh</button></div>
     </section>
+    <p class="use-notice">MedFind hỗ trợ tra cứu tài liệu học thuật. Kết quả tìm kiếm không thay thế tư vấn hoặc chẩn đoán y khoa.</p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
     <section id="search-output" hidden aria-label="Kết quả tìm kiếm">
       <div id="translation-info" class="translation-info" hidden></div>
       <div id="suggestion" class="suggestion"></div>
       <div class="results-heading"><div><span class="eyebrow">KẾT QUẢ KHÁM PHÁ</span><h2>Tài liệu liên quan</h2></div><span id="result-count"></span></div>
       <div id="results" class="results"></div>
-      <p class="result-note">Xếp hạng theo độ tương tự cosine. Điểm tương tự thể hiện mức gần nhau của văn bản, không phải xác suất tài liệu đúng.</p>
+      <p id="result-note" class="result-note"></p>
     </section>
     <section class="how-it-works" id="how-it-works" aria-label="Cách tìm kiếm hoạt động">
       <div><span class="step">01</span><h3>Mô tả chủ đề</h3><p>Nhập tiếng Việt hoặc tiếng Anh. Truy vấn tiếng Việt được dịch trước khi tìm; nên viết ngắn và có dấu.</p></div>
       <div><span class="step">02</span><h3>Gợi ý nhóm bệnh</h3><p>Naive Bayes dự đoán nhóm phù hợp để bạn định hướng tìm kiếm.</p></div>
-      <div><span class="step">03</span><h3>Tìm nội dung gần nhất</h3><p>KNN so sánh vector TF-IDF bằng cosine và trả về các abstract tương tự.</p></div>
+      <div><span class="step">03</span><h3>Tìm nội dung gần nhất</h3><p>Tìm theo từ khóa với TF-IDF, theo ngữ nghĩa với MiniLM hoặc gộp hai bảng xếp hạng bằng hybrid.</p></div>
     </section>
   </main>
-  <footer class="wrap"><span>MedFind · Đồ án phân loại & truy xuất văn bản</span><span>Nguồn: <a href="https://huggingface.co/datasets/TimSchopf/medical_abstracts" target="_blank" rel="noopener noreferrer">Medical Abstracts</a> · CC BY-SA 3.0</span></footer>
+  <footer class="wrap"><span>MedFind · Đồ án phân loại & truy xuất văn bản</span><span>Nguồn: <a href="https://huggingface.co/datasets/TimSchopf/medical_abstracts" target="_blank" rel="noopener noreferrer">Medical Abstracts</a> · CC BY-SA 3.0</span><span id="source-dates"></span></footer>
   <dialog id="document-dialog" aria-labelledby="document-title">
     <div class="dialog-top"><span class="eyebrow">ABSTRACT</span><button id="close-dialog" class="close" aria-label="Đóng abstract">×</button></div>
     <span id="document-category" class="tag"></span>

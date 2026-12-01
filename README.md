@@ -10,7 +10,7 @@ Khi backend đang chạy, mở <http://127.0.0.1:8000> để sử dụng ngay.
 2. Nhập truy vấn tiếng Việt có dấu hoặc tiếng Anh, chọn ngôn ngữ nếu cần, rồi chọn **Tìm tài liệu**. Các nút chủ đề mẫu dùng truy vấn tiếng Việt.
 3. Xem nhóm bệnh NB gợi ý và các abstract KNN tìm được; bấm **Đọc abstract** hoặc **Tìm tài liệu tương tự**.
 
-Không dùng script bấm đúp. Nếu cần khởi động lại sau khi tắt máy, dùng lệnh terminal bên dưới. Lần chuẩn bị đầu cần Internet để tải Python portable khoảng 11 MB và dữ liệu. Python được đặt trong `.runtime/`, không sửa Python hệ thống. Sau khi chuẩn bị, tìm bằng tiếng Anh hoạt động offline; dịch truy vấn tiếng Việt cần Internet.
+Dùng Python 3.11+ đã cài và các lệnh terminal bên dưới. Lần chuẩn bị đầu cần Internet để tải dữ liệu và mô hình ngữ nghĩa nếu bật chế độ bổ sung. Sau khi chuẩn bị, tìm bằng tiếng Anh hoạt động offline; dịch truy vấn tiếng Việt qua MyMemory cần Internet.
 
 Cổng mặc định là 8000. Dừng server chạy trong terminal bằng `Ctrl+C`.
 
@@ -65,12 +65,12 @@ Nguồn chứa abstract, không có bài toàn văn, PMID/DOI/năm xuất bản 
 
 ## Kết quả đã kiểm chứng
 
-Thực nghiệm NB/KNN chạy ngày 17/11/2026; kiểm thử bản sửa dịch mới nhất chạy ngày 18/11/2026. PDF là bản tổng hợp ngày 17/11; thay đổi mới hơn xem báo cáo sửa lỗi được liên kết bên dưới.
+Thực nghiệm NB/KNN và truy xuất ngữ nghĩa/hybrid được cập nhật ngày 24/11/2026. Kiểm tra lại ngày 01/12/2026: 41/41 tests đạt; dự đoán NB trên 706 mẫu test, 36 chỉ số tổng hợp truy xuất và API ba chế độ đều được đối chiếu thành công. PDF và báo cáo trong `docs/` là tài liệu lịch sử; phần đánh giá truy xuất bên dưới phản ánh bản bổ sung mới.
 
 | Phần | Kết quả |
 |---|---|
 | Audit | PASS; không trùng ID hay nội dung chuẩn hóa giữa các tập |
-| Unit/integration tests | 35/35 đạt, gồm luồng dịch, kiểm tra thuật ngữ và lỗi dịch vụ |
+| Unit/integration tests | 41/41 đạt, gồm dịch, cosine, chia đoạn và hybrid RRF |
 | NB: Accuracy test | 0,777620 (549/706 mẫu) |
 | NB: Macro F1 test | 0,780375 |
 | KNN: tỷ lệ cùng nhãn trung bình trong top 5 | 0,640793 |
@@ -83,22 +83,14 @@ KNN dùng 706 abstract test làm truy vấn, 3.993 abstract train + validation l
 
 Sửa lỗi dịch ngày 18/11/2026: MyMemory thực tế trả `I'm studying` cho `tôi bị đau bụng`. Đã bổ sung bảng thuật ngữ và chặn bản dịch mất thuật ngữ trước khi tìm; **35/35 unit/integration tests đạt**. Chi tiết và giới hạn: [báo cáo sửa lỗi](docs/sua_loi_dich_2026-11-18.md).
 
-Kết quả chi tiết: `backend/reports/nb_test_metrics.json`, `knn_metrics.json`, `verification.json`, `demo_queries.json`, confusion matrix và các CSV. Báo cáo cũ trong `docs/` là lịch sử; xem `docs/bao_cao_hoan_thien.md` cho trạng thái mới.
+Kết quả chi tiết: `backend/reports/nb_test_metrics.json`, `knn_metrics.json`, `verification.json`, confusion matrix và các CSV. Kết quả truy xuất theo nhãn đã chấm ở `backend/reports/retrieval_review/full_review_metrics.json`. `demo_queries.json` và các trace chi tiết được sinh tại máy, không đưa lên Git.
 
 ## Chạy từ terminal
 
-Backend/web chỉ dùng **Python standard library, Python 3.11+**. Không cần `pip install` để sử dụng ứng dụng.
+Chế độ từ khóa và Naive Bayes chỉ dùng **Python standard library, Python 3.11+**. Ngữ nghĩa/hybrid cần cài thêm phụ thuộc như hướng dẫn bên dưới.
 
 ```powershell
-# Tại thư mục chứa README
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bootstrap_python.ps1
-.\.runtime\python\python.exe run_pipeline.py
-.\.runtime\python\python.exe -m server
-```
-
-Hoặc với Python đã cài:
-
-```powershell
+# Tại thư mục chứa README, dùng Python đã cài
 python run_pipeline.py
 cd backend
 python -m server
@@ -108,10 +100,10 @@ Chỉ tải lại dữ liệu nguồn khi muốn: `python run_pipeline.py --refr
 
 Repo chỉ lưu code, cấu hình và báo cáo. Dữ liệu, model `.pkl` và chỉ mục tìm kiếm được tạo lại bằng `run_pipeline.py` sau khi clone; các file sinh ra này không đưa lên Git.
 
-Chạy kiểm thử bằng Python portable từ thư mục gốc:
+Chạy kiểm thử từ thư mục gốc:
 
 ```powershell
-.\.runtime\python\python.exe -m unittest discover -s backend\tests -v
+python -m unittest discover -s backend\tests -v
 ```
 
 ## Cấu trúc code
@@ -127,7 +119,6 @@ backend/
   artifacts/      # model NB và chỉ mục KNN
   reports/        # số liệu, bảng và biểu đồ
 frontend/         # một trang HTML/CSS/JavaScript
-scripts/          # chuẩn bị Python portable khi cần
 tools/            # tạo PDF, không phải dependency của web
 docs/             # kế hoạch, review và báo cáo hoàn thiện
 output/pdf/       # kế hoạch và kết quả dạng PDF
@@ -141,3 +132,54 @@ output/pdf/       # kế hoạch và kết quả dạng PDF
 - `GET /api/similar?id=...&k=5`
 
 Quy mô đã chốt là demo môn học trên máy cá nhân. Kế hoạch ở `docs/ke_hoach_hoan_thien.md`, hướng dẫn trình bày ở `docs/kich_ban_demo.md`.
+
+## Tìm kiếm ngữ nghĩa và hybrid
+
+MedFind có ba chế độ: Từ khóa (TF-IDF + cosine), Ngữ nghĩa (MiniLM + cosine theo đoạn) và Hybrid (RRF, Top 20 mỗi nhánh, hằng số 60). Word embeddings biểu diễn từng từ/token. Sentence embeddings tổng hợp biểu diễn có ngữ cảnh của một đoạn, nên phù hợp để so khoảng cách giữa truy vấn và đoạn. Cả ba chế độ vẫn dùng cùng luồng Việt → Anh cho truy vấn tiếng Việt. Naïve Bayes phân loại theo chủ đề và chỉ lọc khi người dùng chọn nhóm.
+
+Bản tìm kiếm từ khóa dùng Python chuẩn. Để bật hai chế độ bổ sung trên máy hỗ trợ AVX2, cài phụ thuộc và xây chỉ mục:
+
+```powershell
+# Từ thư mục gốc, dùng Python 3.11+ có pip.
+python -m pip install -r backend/requirements-semantic.txt
+python run_pipeline.py --semantic
+cd backend
+python -m server
+```
+
+Nếu đã có dữ liệu processed và chỉ mục từ khóa thì từ thư mục `backend` chỉ cần `python -m ml.build_semantic --download`. Lần tải đầu cần Internet. Build tải các tệp từ revision đã ghim và kiểm tra SHA-256. Demo tự hiện các chế độ đang có. Sau khi build dữ liệu hoặc chỉ mục, khởi động lại server. API cũ mặc định `mode=keyword`, hỗ trợ thêm `mode=semantic` và `mode=hybrid` cho cả `/api/search` và `/api/similar`. Kết quả dense có vị trí và nội dung đoạn, kết quả hybrid có `rrf_score` cùng thứ hạng trong từng nhánh.
+
+### Tái chạy đánh giá
+
+Từ thư mục `backend`:
+
+```powershell
+python -m ml.train_nb
+python -m ml.diagnose_nb
+python -m ml.evaluate_search
+```
+
+Thí nghiệm dùng 10 truy vấn validation và 20 test trên cùng kho train + validation (3.993 abstract). `reports/retrieval_review/query_trace.jsonl` lưu thứ hạng và ID theo nhánh. `metrics.json` báo cáo chỉ số pilot theo quy tắc đồng xuất hiện cụm thuật ngữ. `review_pool.csv` gộp Top 10 theo mỗi truy vấn và ẩn tên hệ thống. Nhập điểm 0 (không liên quan), 1 (liên quan một phần), 2 (đáp ứng trực tiếp) và lý do vào bản sao CSV. Dùng `--judgments <file.csv>` để tính chỉ số đối với các truy vấn đã chấm đủ toàn bộ pool. Recall của bộ chấm dùng mẫu số là số abstract liên quan đã biết trong pool. Không dùng các chỉ số pilot để kết luận về độ chính xác lâm sàng.
+
+Đã chấm đủ **734/734 cặp** trên 30 truy vấn: 493 điểm 0, 150 điểm 1 và 91 điểm 2. Bộ nhãn ở `backend/data/evaluation/full_judgments.csv`; báo cáo tổng hợp và kết quả từng truy vấn ở `backend/reports/retrieval_review/`. Đây là một lượt chấm bởi Codex, chưa có chuyên gia hay người chấm độc lập thứ hai. Điểm 1 hoặc 2 được coi là liên quan khi tính chỉ số nhị phân.
+
+| Phương pháp | Test Precision@5 | Test MRR@10 | Test Recall@10 trong pool |
+|---|---:|---:|---:|
+| TF-IDF unigram | 0,390 | 0,559 | 0,612 |
+| TF-IDF thêm bigram | 0,350 | 0,529 | 0,523 |
+| TF-IDF tách gạch nối | 0,400 | 0,553 | 0,585 |
+| MiniLM toàn abstract | 0,380 | 0,689 | 0,578 |
+| MiniLM chia đoạn | 0,380 | 0,688 | 0,538 |
+| Hybrid RRF | 0,450 | 0,645 | 0,585 |
+
+Hybrid đạt Precision@5 cao nhất trong thí nghiệm này; MiniLM toàn abstract dẫn MRR@10 và TF-IDF unigram dẫn Recall@10 trong pool. Tái chạy với bộ nhãn có sẵn từ thư mục `backend` (xuất vào thư mục riêng để giữ báo cáo đã lưu):
+
+```powershell
+python -m ml.evaluate_search --judgments data/evaluation/full_judgments.csv --output reports/retrieval_review/rerun
+```
+
+Các thử nghiệm tiền xử lý và chia đoạn mới ở mức cơ bản; chưa khảo sát nhiều kích thước đoạn/mức chồng lấn, chưa có word embeddings riêng như Word2Vec/FastText. RAG chưa được triển khai thành chức năng sinh câu trả lời.
+
+RAG ở mức nguyên lý dùng kết quả truy xuất làm ngữ cảnh cho mô hình sinh câu trả lời và trích nguồn. Demo MedFind xuất danh sách abstract và đoạn khớp để người đọc mở nguồn. Kết quả phục vụ tra cứu học thuật và không thay thế tư vấn hoặc chẩn đoán y khoa.
+
+Tham chiếu [model card MiniLM](https://huggingface.co/sentence-transformers/multi-qa-MiniLM-L6-cos-v1), [RRF](https://doi.org/10.1145/1571941.1572114) và [RAG](https://arxiv.org/abs/2005.11401).

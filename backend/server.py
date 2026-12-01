@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from service import SearchService
+from service import SearchService, SearchModeUnavailable
 from ml.translation import TranslationUnavailable
 
 
@@ -42,10 +42,11 @@ def make_handler(service):
                 if path == "/api/meta":
                     return self.send_json(200, service.metadata())
                 if path == "/api/search":
-                    payload = service.search(arg("q"), k=int(arg("k", "5")), category=arg("category") or None, language=arg("lang", "auto"))
+                    payload = service.search(arg("q"), k=int(arg("k", "5")), category=arg("category") or None,
+                                             language=arg("lang", "auto"), mode=arg("mode", "keyword"))
                     return self.send_json(200, payload)
                 if path == "/api/similar":
-                    return self.send_json(200, service.similar(arg("id"), k=int(arg("k", "5"))))
+                    return self.send_json(200, service.similar(arg("id"), k=int(arg("k", "5")), mode=arg("mode", "keyword")))
                 if path.startswith("/api/documents/"):
                     return self.send_json(200, service.document(path.removeprefix("/api/documents/")))
                 static = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
@@ -54,7 +55,7 @@ def make_handler(service):
                 target = FRONTEND / static[path]
                 content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
                 return self.send_content(200, target.read_bytes(), content_type + "; charset=utf-8")
-            except TranslationUnavailable as exc:
+            except (TranslationUnavailable, SearchModeUnavailable) as exc:
                 self.send_json(503, {"error": str(exc)})
             except ValueError as exc:
                 self.send_json(400, {"error": str(exc)})

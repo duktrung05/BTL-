@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-11-17T16:34:03.464316+00:00",
+  "created_at_utc": "2026-11-24T14:01:22.430495+00:00",
   "algorithm": "Exact KNN, L2 TF-IDF, cosine similarity, k=5",
   "fit_and_reference_splits": [
     "train",
@@ -9,7 +9,7 @@
   "test_queries": 706,
   "same_label_at_5": 0.640793,
   "top1_same_label_rate": 0.694051,
-  "mean_latency_ms": 21.372,
+  "mean_latency_ms": 43.449,
   "interpretation": "Source-label agreement proxy; not human-judged topical relevance or clinical validation.",
   "per_category": {
     "Cardiovascular diseases": {

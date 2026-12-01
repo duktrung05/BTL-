@@ -13,6 +13,7 @@ BACKEND = ROOT / "backend"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true", help="Download source data again")
+    parser.add_argument("--semantic", action="store_true", help="Also download MiniLM and build both vector indexes")
     args = parser.parse_args()
     steps = [["-m", "unittest", "discover", "-s", "tests", "-v"]]
     if args.refresh or not (BACKEND / "data/raw/medical_abstracts.jsonl").exists():
@@ -24,6 +25,8 @@ def main():
         ["-m", "ml.build_search"],
         ["scripts/verify_project.py"],
     ]
+    if args.semantic:
+        steps.append(["-m", "ml.build_semantic", "--download"])
     for number, arguments in enumerate(steps, start=1):
         print(f"\nSTEP {number}/{len(steps)}: {' '.join(arguments)}", flush=True)
         subprocess.run([sys.executable, *arguments], cwd=BACKEND, check=True)

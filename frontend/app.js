@@ -4,6 +4,12 @@ const $ = (id) => document.getElementById(id);
 let currentDocument = null;
 let busy = false;
 let documentRequest = 0;
+const modeNames = {keyword: 'Từ khóa', semantic: 'Ngữ nghĩa', hybrid: 'Hybrid'};
+const modeNotes = {
+  keyword: 'Xếp hạng theo cosine giữa các vector TF-IDF.',
+  semantic: 'Xếp hạng abstract theo cosine của đoạn phù hợp nhất.',
+  hybrid: 'Xếp hạng bằng RRF, dựa trên thứ hạng của kết quả trong hai cách tìm.'
+};
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -37,26 +43,28 @@ function render(data, similar = false) {
     const source = data.translation.engine === 'Medical glossary vi-en'
       ? 'Chuyển câu triệu chứng ngắn sang từ khóa y khoa bằng bảng thuật ngữ tại máy.'
       : 'Dịch qua MyMemory. Hãy kiểm tra thuật ngữ; bản dịch có thể chưa chính xác.';
-    $('translation-info').append(element('strong', '', 'Đang tìm bằng từ khóa tiếng Anh'), element('small', '', `Truy vấn gốc: ${data.query}`), translated, element('small', '', source), edit);
+    $('translation-info').append(element('strong', '', 'Đang tìm bằng truy vấn tiếng Anh'), element('small', '', `Truy vấn gốc: ${data.query}`), translated, element('small', '', source), edit);
   }
   $('suggestion').replaceChildren();
   if (data.prediction) {
     const info = element('div');
-    info.append(element('span', '', 'Nhóm bệnh được gợi ý: '), element('strong', '', data.prediction.category_vi));
-    info.append(element('small', '', `Naive Bayes · điểm dự đoán ${(data.prediction.probability * 100).toFixed(1)}% · bạn có thể tìm trên tất cả nhóm`));
+    info.append(element('span', '', 'Chủ đề tài liệu được gợi ý: '), element('strong', '', data.prediction.category_vi));
+    info.append(element('small', '', `Naive Bayes · điểm mô hình ${(data.prediction.probability * 100).toFixed(1)}% · bạn có thể tìm trên tất cả nhóm`));
     const filter = element('button', '', 'Tìm trong nhóm này →');
     filter.type = 'button';
     filter.onclick = () => { $('category').value = data.prediction.category; runSearch(); };
     $('suggestion').append(info, filter);
     $('suggestion').hidden = false;
   } else $('suggestion').hidden = true;
-  $('result-count').textContent = `${data.count} kết quả · ${data.elapsed_ms.toFixed(0)} ms`;
+  $('result-count').textContent = `${modeNames[data.mode]} · ${data.count} kết quả · ${data.elapsed_ms.toFixed(0)} ms`;
+  $('result-note').textContent = modeNotes[data.mode];
   $('results').replaceChildren();
   for (const [i, result] of data.results.entries()) {
     const card = element('article', 'result-card');
     const top = element('div', 'card-top');
-    const score = element('span', 'score', 'Cosine ');
-    score.append(element('strong', '', result.similarity.toFixed(3)));
+    const hybrid = data.mode === 'hybrid';
+    const score = element('span', 'score', hybrid ? 'RRF ' : 'Cosine ');
+    score.append(element('strong', '', (hybrid ? result.rrf_score : result.similarity).toFixed(hybrid ? 4 : 3)));
     top.append(element('span', 'tag', result.category_vi), score);
     const title = element('button', 'result-title', result.title);
     title.type = 'button';
@@ -69,10 +77,18 @@ function render(data, similar = false) {
     detail.type = 'button';
     detail.onclick = () => openDocument(result.id);
     bottom.append(element('span', '', `${String(i + 1).padStart(2, '0')} / ${result.title_is_derived ? 'Tiêu đề suy ra từ nội dung' : 'Abstract'}`), detail);
-    card.append(top, title, preview, bottom);
+    card.append(top, title, preview);
+    if (result.match?.text) {
+      const passage = element('blockquote', 'matched-passage');
+      const text = element('span', '', result.match.text);
+      text.lang = 'en';
+      passage.append(element('strong', '', 'Đoạn khớp · '), text);
+      card.append(passage);
+    }
+    card.append(bottom);
     $('results').append(card);
   }
-  if (!data.count) $('results').append(element('p', 'muted', 'Chưa có kết quả phù hợp với bộ lọc. Hãy chọn tất cả nhóm bệnh hoặc đổi mô tả.'));
+  if (!data.count) $('results').append(element('p', 'muted', 'Chưa tìm thấy tài liệu. Hãy thử đổi truy vấn hoặc nhóm chủ đề.'));
   message(similar ? 'Đang xem các tài liệu tương tự; đã loại chính tài liệu vừa chọn.' : '');
 }
 
@@ -86,8 +102,8 @@ async function runSearch(similarId = null) {
   $('search-output').hidden = true;
   message('Đang tìm tài liệu liên quan…');
   try {
-    const params = new URLSearchParams({ q: query, k: $('limit').value, category: $('category').value, lang: $('input-language').value });
-    const path = similarId ? `/api/similar?${new URLSearchParams({ id: similarId, k: $('limit').value })}` : `/api/search?${params}`;
+    const params = new URLSearchParams({ q: query, k: $('limit').value, category: $('category').value, lang: $('input-language').value, mode: $('search-mode').value });
+    const path = similarId ? `/api/similar?${new URLSearchParams({ id: similarId, k: $('limit').value, mode: $('search-mode').value })}` : `/api/search?${params}`;
     const data = await api(path);
     render(data, Boolean(similarId));
   } catch (error) { message(error.message || 'Không kết nối được máy chủ.', true); }
@@ -109,7 +125,7 @@ async function openDocument(id) {
     $('document-category').textContent = data.category_vi;
     $('derived-title').textContent = data.title_is_derived ? 'Tiêu đề được suy ra từ phần đầu abstract.' : '';
     $('document-abstract').textContent = data.abstract;
-    $('document-source').textContent = `Nguồn: ${data.source} · Nhãn: ${data.category} · ${data.id}`;
+    $('document-source').textContent = `Nguồn: ${data.source} · ${data.id} · Năm: ${data.year ?? "chưa có"} · PMID: ${data.pmid ?? "chưa có"} · DOI: ${data.doi ?? "chưa có"}`;
     if (!$('document-dialog').open) $('document-dialog').showModal();
   } catch (error) { message(error.message, true); }
 }
@@ -134,5 +150,10 @@ $('similar-button').addEventListener('click', () => {
 
 api('/api/meta').then((meta) => {
   $('doc-count').textContent = meta.documents.toLocaleString('vi-VN');
+  for (const option of $('search-mode').options) option.disabled = !meta.search_modes.includes(option.value);
+  const day = (value) => value ? new Intl.DateTimeFormat('vi-VN', {timeZone: 'UTC'}).format(new Date(value)) : 'chưa có';
+  const dates = [`Bản dữ liệu ${day(meta.snapshot_created_at)}`, `chỉ mục từ khóa ${day(meta.index_updated_at.keyword)}`];
+  if (meta.index_updated_at.semantic) dates.push(`chỉ mục ngữ nghĩa ${day(meta.index_updated_at.semantic)}`);
+  $('source-dates').textContent = dates.join(' · ');
   meta.categories.forEach((category) => { const option = element('option', '', category.name); option.value = category.id; $('category').append(option); });
 }).catch(() => { $('doc-count').textContent = 'Chưa kết nối'; message('Chưa kết nối được máy chủ. Hãy kiểm tra máy chủ đã chạy rồi tải lại trang.', true); });

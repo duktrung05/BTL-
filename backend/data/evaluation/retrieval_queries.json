@@ -1,0 +1,373 @@
+[
+  {
+    "id": "V01",
+    "split": "validation",
+    "kind": "keyword",
+    "topic": "cardio",
+    "query": "hypertension blood pressure",
+    "intent": "High blood pressure as a condition, outcome or inclusion criterion",
+    "required_patterns": [
+      "hypertension|hypertensive|high blood pressure|elevated blood pressure",
+      "blood pressure|systolic|diastolic|antihypertensive"
+    ]
+  },
+  {
+    "id": "V02",
+    "split": "validation",
+    "kind": "paraphrase",
+    "topic": "cardio",
+    "query": "reopening blocked heart arteries after an attack",
+    "intent": "Acute myocardial infarction and coronary reperfusion",
+    "required_patterns": [
+      "myocardial infarct|heart attack|acute coronary",
+      "reperfusion|angioplasty|thromboly|percutaneous coronary|revascular"
+    ]
+  },
+  {
+    "id": "V03",
+    "split": "validation",
+    "kind": "keyword",
+    "topic": "digestive",
+    "query": "helicobacter pylori peptic ulcer",
+    "intent": "H. pylori in relation to ulcer disease",
+    "required_patterns": [
+      "helicobacter pylori|h\\.?\\s*pylori",
+      "peptic ulcer|gastric ulcer|duodenal ulcer"
+    ]
+  },
+  {
+    "id": "V04",
+    "split": "validation",
+    "kind": "question",
+    "topic": "digestive",
+    "query": "how can chronic intestinal inflammation return after surgery",
+    "intent": "Postoperative recurrence of inflammatory bowel disease",
+    "required_patterns": [
+      "crohn|inflammatory bowel",
+      "postoperative|resection|surgery",
+      "recurr|relapse"
+    ]
+  },
+  {
+    "id": "V05",
+    "split": "validation",
+    "kind": "keyword",
+    "topic": "general",
+    "query": "mortality in sepsis",
+    "intent": "Sepsis and death or survival as an outcome",
+    "required_patterns": [
+      "\\bsepsis\\b|septic shock|severe sepsis",
+      "mortalit|death|surviv"
+    ]
+  },
+  {
+    "id": "V06",
+    "split": "validation",
+    "kind": "paraphrase",
+    "topic": "general",
+    "query": "breathing machine after critical lung injury",
+    "intent": "Mechanical ventilation in acute lung injury or ARDS",
+    "required_patterns": [
+      "acute lung injury|respiratory distress syndrome|\\bards\\b",
+      "mechanical ventilation|ventilator|positive end-expiratory pressure"
+    ]
+  },
+  {
+    "id": "V07",
+    "split": "validation",
+    "kind": "keyword",
+    "topic": "neoplasm",
+    "query": "breast cancer sentinel lymph node biopsy",
+    "intent": "Sentinel node procedures in breast cancer",
+    "required_patterns": [
+      "breast cancer|breast carcinoma|mammary carcinoma",
+      "sentinel|lymphatic mapping"
+    ]
+  },
+  {
+    "id": "V08",
+    "split": "validation",
+    "kind": "question",
+    "topic": "neoplasm",
+    "query": "does radiation reduce the return of prostate cancer",
+    "intent": "Radiotherapy for prostate malignancy with recurrence or progression outcomes",
+    "required_patterns": [
+      "prostate cancer|prostatic carcinoma",
+      "radiotherap|radiation|brachytherap",
+      "recurr|relapse|progression|biochemical failure"
+    ]
+  },
+  {
+    "id": "V09",
+    "split": "validation",
+    "kind": "keyword",
+    "topic": "neuro",
+    "query": "antiepileptic drug refractory epilepsy",
+    "intent": "Drug-resistant or poorly controlled epilepsy and antiepileptic therapy",
+    "required_patterns": [
+      "epilepsy|epileptic|seizure",
+      "resistant|refractory|intractable|uncontrolled",
+      "antiepileptic|anticonvulsant|drug|medication|phenytoin"
+    ]
+  },
+  {
+    "id": "V10",
+    "split": "validation",
+    "kind": "paraphrase",
+    "topic": "neuro",
+    "query": "worsening memory in older people with dementia",
+    "intent": "Memory or cognitive decline in dementia",
+    "required_patterns": [
+      "dementia|alzheimer",
+      "memory|cogniti|declin"
+    ]
+  },
+  {
+    "id": "T01",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "cardio",
+    "query": "atrial fibrillation stroke anticoagulation",
+    "intent": "Anticoagulation and cerebrovascular outcomes in atrial fibrillation",
+    "required_patterns": [
+      "atrial fibrillation",
+      "anticoagul|warfarin|heparin",
+      "stroke|emboli|cerebrovascular"
+    ]
+  },
+  {
+    "id": "T02",
+    "split": "test",
+    "kind": "paraphrase",
+    "topic": "cardio",
+    "query": "swollen legs caused by a weak heart pump",
+    "intent": "Peripheral edema or congestion in heart failure",
+    "required_patterns": [
+      "heart failure|cardiac failure|ventricular dysfunction",
+      "edema|oedema|peripheral congestion|fluid retention"
+    ]
+  },
+  {
+    "id": "T03",
+    "split": "test",
+    "kind": "question",
+    "topic": "cardio",
+    "query": "which studies evaluated balloon treatment for narrowed coronary vessels",
+    "intent": "Coronary angioplasty and coronary artery disease or stenosis",
+    "required_patterns": [
+      "coronary",
+      "angioplasty|percutaneous transluminal",
+      "stenos|narrow|artery disease|coronary disease"
+    ]
+  },
+  {
+    "id": "T04",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "cardio",
+    "query": "congestive heart failure exercise capacity",
+    "intent": "Exercise capacity in heart failure",
+    "required_patterns": [
+      "heart failure|cardiac failure",
+      "exercise capacity|exercise tolerance|peak oxygen|exercise performance|functional capacity"
+    ]
+  },
+  {
+    "id": "T05",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "digestive",
+    "query": "esophageal reflux pH monitoring",
+    "intent": "Reflux assessed via pH monitoring or acid exposure",
+    "required_patterns": [
+      "reflux|gastroesophageal|gastro-oesophageal",
+      "ph monitoring|ph monitor|acid exposure|ph-metry"
+    ]
+  },
+  {
+    "id": "T06",
+    "split": "test",
+    "kind": "paraphrase",
+    "topic": "digestive",
+    "query": "long-term damage to the liver from heavy drinking",
+    "intent": "Alcohol-related liver damage or cirrhosis",
+    "required_patterns": [
+      "alcohol|ethanol",
+      "cirrhosis|fibrosis|liver disease|hepatitis"
+    ]
+  },
+  {
+    "id": "T07",
+    "split": "test",
+    "kind": "question",
+    "topic": "digestive",
+    "query": "how is inflammation of the pancreas recognized on imaging",
+    "intent": "Imaging for pancreatitis",
+    "required_patterns": [
+      "pancreatitis",
+      "imaging|computed tomography|\\bct\\b|\\bmri\\b|ultrason|ultrasound|sonograph"
+    ]
+  },
+  {
+    "id": "T08",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "digestive",
+    "query": "colorectal adenoma colonoscopic screening",
+    "intent": "Adenomas detected or followed in colorectal endoscopy",
+    "required_patterns": [
+      "adenoma|polyp",
+      "colonoscopy|colonoscopic|sigmoidoscop",
+      "colorectal|colonic|rectal|\\bcolon\\b"
+    ]
+  },
+  {
+    "id": "T09",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "general",
+    "query": "renal failure hemodialysis survival",
+    "intent": "Survival outcomes in renal failure treated with hemodialysis",
+    "required_patterns": [
+      "renal failure|end-stage renal|kidney failure",
+      "hemodialysis|haemodialysis",
+      "surviv|mortalit|death"
+    ]
+  },
+  {
+    "id": "T10",
+    "split": "test",
+    "kind": "paraphrase",
+    "topic": "general",
+    "query": "weak bones and broken hips in older adults",
+    "intent": "Hip fractures in relation to osteoporosis or bone density",
+    "required_patterns": [
+      "osteoporosis|bone density|bone mineral|bone loss",
+      "hip fracture|femoral neck fracture|proximal femur"
+    ]
+  },
+  {
+    "id": "T11",
+    "split": "test",
+    "kind": "question",
+    "topic": "general",
+    "query": "what evidence links smoking to reduced lung function",
+    "intent": "Tobacco exposure and spirometric or lung function outcomes",
+    "required_patterns": [
+      "smok|tobacco|cigarette",
+      "spirometr|lung function|pulmonary function|forced expiratory|\\bfev1\\b"
+    ]
+  },
+  {
+    "id": "T12",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "general",
+    "query": "rheumatoid arthritis methotrexate",
+    "intent": "Methotrexate in rheumatoid arthritis",
+    "required_patterns": [
+      "rheumatoid",
+      "methotrexate"
+    ]
+  },
+  {
+    "id": "T13",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "neoplasm",
+    "query": "ovarian cancer carboplatin response",
+    "intent": "Carboplatin and response or survival in ovarian cancer",
+    "required_patterns": [
+      "ovarian cancer|ovarian carcinoma|ovarian tumor|ovarian malignan",
+      "carboplatin",
+      "response|surviv|remission|progression"
+    ]
+  },
+  {
+    "id": "T14",
+    "split": "test",
+    "kind": "paraphrase",
+    "topic": "neoplasm",
+    "query": "detecting bowel tumors by looking for hidden blood in stool",
+    "intent": "Fecal occult blood testing for colorectal neoplasms",
+    "required_patterns": [
+      "occult blood|guaiac|\\bfobt\\b|fecal immunochemical",
+      "colorectal|colon cancer|colonic neoplas|colon neoplas|bowel cancer"
+    ]
+  },
+  {
+    "id": "T15",
+    "split": "test",
+    "kind": "question",
+    "topic": "neoplasm",
+    "query": "which imaging methods are used to find cancer spread to the bones",
+    "intent": "Imaging to detect bone metastases",
+    "required_patterns": [
+      "bone metast|osseous metast|skeletal metast",
+      "imaging|scintigraph|\\bmri\\b|\\bpet\\b|bone scan|computed tomography"
+    ]
+  },
+  {
+    "id": "T16",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "neoplasm",
+    "query": "lung cancer small cell chemotherapy response",
+    "intent": "Response to chemotherapy in small-cell lung cancer",
+    "required_patterns": [
+      "small.cell lung|small.cell carcinoma of the lung|\\bsclc\\b",
+      "chemotherap",
+      "response|remission|surviv"
+    ]
+  },
+  {
+    "id": "T17",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "neuro",
+    "query": "parkinson levodopa motor fluctuations",
+    "intent": "Motor fluctuations in Parkinson disease associated with levodopa",
+    "required_patterns": [
+      "parkinson",
+      "levodopa|l-dopa|l dopa",
+      "fluctuation|wearing.off|on.off|dyskines"
+    ]
+  },
+  {
+    "id": "T18",
+    "split": "test",
+    "kind": "paraphrase",
+    "topic": "neuro",
+    "query": "pain shooting down a leg from a slipped disc",
+    "intent": "Radicular symptoms associated with lumbar disc herniation",
+    "required_patterns": [
+      "disc herniat|disk herniat|herniated (?:lumbar )?(?:disc|disk)|lumbar disc|lumbar disk",
+      "radicul|sciatic|leg pain"
+    ]
+  },
+  {
+    "id": "T19",
+    "split": "test",
+    "kind": "question",
+    "topic": "neuro",
+    "query": "how did studies measure persistent headache after head injury",
+    "intent": "Post-traumatic headache or headache after head injury",
+    "required_patterns": [
+      "headache|cephalalgia",
+      "head injury|brain injury|head trauma|post.?traumatic|concussion"
+    ]
+  },
+  {
+    "id": "T20",
+    "split": "test",
+    "kind": "keyword",
+    "topic": "neuro",
+    "query": "multiple sclerosis optic neuritis MRI",
+    "intent": "MRI in studies of optic neuritis and multiple sclerosis",
+    "required_patterns": [
+      "multiple sclerosis",
+      "optic neuritis",
+      "\\bmri\\b|magnetic resonance"
+    ]
+  }
+]

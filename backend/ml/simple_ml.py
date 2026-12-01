@@ -24,6 +24,7 @@ class SparseTextVectorizer:
         min_df: int = 2,
         max_features: int | None = 40_000,
         sublinear_tf: bool = True,
+        split_hyphens: bool = False,
     ) -> None:
         if mode not in {"count", "tfidf"}:
             raise ValueError("mode must be 'count' or 'tfidf'")
@@ -32,11 +33,15 @@ class SparseTextVectorizer:
         self.min_df = min_df
         self.max_features = max_features
         self.sublinear_tf = sublinear_tf
+        self.split_hyphens = split_hyphens
         self.vocabulary_: dict[str, int] = {}
         self.idf_: list[float] = []
 
     def _analyze(self, text: str) -> list[str]:
-        tokens = TOKEN_PATTERN.findall(text.lower())
+        text = text.lower()
+        if getattr(self, "split_hyphens", False):
+            text = text.replace("-", " ")
+        tokens = TOKEN_PATTERN.findall(text)
         terms: list[str] = []
         minimum, maximum = self.ngram_range
         for size in range(minimum, maximum + 1):

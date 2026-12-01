@@ -37,6 +37,10 @@ def predict_category(bundle, text):
     }
 
 
+class NoKnownTerms(ValueError):
+    """The query has no terms in the fitted sparse vocabulary."""
+
+
 class SearchIndex:
     """Postings accelerate exact cosine scoring; no approximate search or refit per query."""
 
@@ -52,13 +56,15 @@ class SearchIndex:
                 self.postings[feature].append((row["id"], weight))
 
     @classmethod
-    def build(cls, fit_documents, documents):
+    def build(cls, fit_documents, documents, *, ngram_range=(1, 1), split_hyphens=False):
         # Vocabulary and IDF learn only from the designated reference collection.
-        vectorizer = SparseTextVectorizer(mode="tfidf", min_df=2, max_features=40_000)
+        vectorizer = SparseTextVectorizer(mode="tfidf", min_df=2, max_features=40_000,
+                                          ngram_range=ngram_range, split_hyphens=split_hyphens)
         vectorizer.fit(row["abstract"] for row in fit_documents)
         return cls(vectorizer, documents)
 
-    def search(self, text, k=5, category=None, exclude_id=None):
+    @staticmethod
+    def validate(text, k, category):
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Hãy nhập truy vấn hoặc abstract tiếng Anh.")
         if len(text) > 20_000:
@@ -67,9 +73,12 @@ class SearchIndex:
             raise ValueError("Số kết quả phải từ 1 đến 20.")
         if category and category not in CATEGORY_NAMES:
             raise ValueError("Nhóm bệnh không hợp lệ.")
+
+    def search(self, text, k=5, category=None, exclude_id=None):
+        self.validate(text, k, category)
         query = normalize(self.vectorizer.transform([text])[0])
         if not query:
-            raise ValueError("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa bằng tiếng Anh.")
+            raise NoKnownTerms("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa bằng tiếng Anh.")
         scores = defaultdict(float)
         for feature, weight in query.items():
             for doc_id, document_weight in self.postings.get(feature, ()):

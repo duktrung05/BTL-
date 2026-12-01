@@ -1,0 +1,272 @@
+{
+  "created_at_utc": "2026-11-24T15:59:13.266420+00:00",
+  "query_spec_sha256": "0835f5c218befd130d6056bd7b94f65110ab5d095eafbeb7670c6f314c58a56f",
+  "reference_documents": 3993,
+  "reference_sha256": "01d49284a99835b609fecf1f988f99cd24b8aac7190009c8da4ba3d279652aee",
+  "reference_splits": [
+    "train",
+    "validation"
+  ],
+  "labeling": "Concept regex co-occurrence on all reference abstracts. Screening proxy, not human relevance.",
+  "demo_modes": [
+    "keyword",
+    "semantic_chunks",
+    "hybrid"
+  ],
+  "best_proxy_mode_on_validation": "hybrid",
+  "dense_indexes": {
+    "full": {
+      "version": 1,
+      "built_at_utc": "2026-11-24T13:58:39.379971+00:00",
+      "model": "sentence-transformers/multi-qa-MiniLM-L6-cos-v1",
+      "model_revision": "b207367332321f8e44f96e224ef15bc607f4dbf0",
+      "geometry": "full",
+      "token_limit": 250,
+      "corpus_sha256": "38dcaee53419924053ff39e5a61671669b5b9c1ce10a025222f518c90e41b0ed",
+      "documents": 4699,
+      "vectors": 4699,
+      "full_abstracts_over_token_limit": 2592,
+      "build_seconds": 146.443,
+      "size_bytes": 7558652
+    },
+    "chunks": {
+      "version": 1,
+      "built_at_utc": "2026-11-24T14:02:30.241644+00:00",
+      "model": "sentence-transformers/multi-qa-MiniLM-L6-cos-v1",
+      "model_revision": "b207367332321f8e44f96e224ef15bc607f4dbf0",
+      "geometry": "chunks",
+      "token_limit": 180,
+      "corpus_sha256": "38dcaee53419924053ff39e5a61671669b5b9c1ce10a025222f518c90e41b0ed",
+      "documents": 4699,
+      "vectors": 11036,
+      "full_abstracts_over_token_limit": 2592,
+      "build_seconds": 230.824,
+      "size_bytes": 17748560
+    }
+  },
+  "proxy": {
+    "validation": {
+      "keyword": {
+        "precision_at_5": 0.38,
+        "mrr_at_10": 0.475,
+        "recall_at_10": 0.350767,
+        "queries": 10,
+        "median_latency_ms": 1.244
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.28,
+        "mrr_at_10": 0.358333,
+        "recall_at_10": 0.291667,
+        "queries": 10,
+        "median_latency_ms": 1.156
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.38,
+        "mrr_at_10": 0.475,
+        "recall_at_10": 0.359695,
+        "queries": 10,
+        "median_latency_ms": 1.368
+      },
+      "semantic_full": {
+        "precision_at_5": 0.26,
+        "mrr_at_10": 0.359286,
+        "recall_at_10": 0.251028,
+        "queries": 10,
+        "median_latency_ms": 3.434
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.34,
+        "mrr_at_10": 0.55,
+        "recall_at_10": 0.363294,
+        "queries": 10,
+        "median_latency_ms": 4.136
+      },
+      "hybrid": {
+        "precision_at_5": 0.4,
+        "mrr_at_10": 0.483333,
+        "recall_at_10": 0.378689,
+        "queries": 10,
+        "median_latency_ms": 5.192
+      }
+    },
+    "test": {
+      "keyword": {
+        "precision_at_5": 0.2,
+        "mrr_at_10": 0.34881,
+        "recall_at_10": 0.448478,
+        "queries": 20,
+        "median_latency_ms": 1.411
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.18,
+        "mrr_at_10": 0.276667,
+        "recall_at_10": 0.419364,
+        "queries": 20,
+        "median_latency_ms": 1.386
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.23,
+        "mrr_at_10": 0.36,
+        "recall_at_10": 0.49367,
+        "queries": 20,
+        "median_latency_ms": 1.407
+      },
+      "semantic_full": {
+        "precision_at_5": 0.22,
+        "mrr_at_10": 0.507143,
+        "recall_at_10": 0.42735,
+        "queries": 20,
+        "median_latency_ms": 4.107
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.22,
+        "mrr_at_10": 0.458333,
+        "recall_at_10": 0.375267,
+        "queries": 20,
+        "median_latency_ms": 5.037
+      },
+      "hybrid": {
+        "precision_at_5": 0.24,
+        "mrr_at_10": 0.408333,
+        "recall_at_10": 0.516186,
+        "queries": 20,
+        "median_latency_ms": 7.413
+      }
+    }
+  },
+  "pooled_pairs": 734,
+  "pooled_pairs_reviewed": 734,
+  "complete_review_queries": 30,
+  "judged_pool": {
+    "validation": {
+      "keyword": {
+        "precision_at_5": 0.68,
+        "mrr_at_10": 0.87,
+        "recall_at_10": 0.494227,
+        "queries": 10,
+        "median_latency_ms": 1.244
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.68,
+        "mrr_at_10": 0.831111,
+        "recall_at_10": 0.464136,
+        "queries": 10,
+        "median_latency_ms": 1.157
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.68,
+        "mrr_at_10": 0.875,
+        "recall_at_10": 0.514763,
+        "queries": 10,
+        "median_latency_ms": 1.368
+      },
+      "semantic_full": {
+        "precision_at_5": 0.58,
+        "mrr_at_10": 0.7,
+        "recall_at_10": 0.394507,
+        "queries": 10,
+        "median_latency_ms": 3.434
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.58,
+        "mrr_at_10": 0.8,
+        "recall_at_10": 0.461299,
+        "queries": 10,
+        "median_latency_ms": 4.136
+      },
+      "hybrid": {
+        "precision_at_5": 0.64,
+        "mrr_at_10": 0.825,
+        "recall_at_10": 0.48549,
+        "queries": 10,
+        "median_latency_ms": 5.192
+      }
+    },
+    "test": {
+      "keyword": {
+        "precision_at_5": 0.39,
+        "mrr_at_10": 0.55881,
+        "recall_at_10": 0.611618,
+        "queries": 20,
+        "median_latency_ms": 1.411
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.35,
+        "mrr_at_10": 0.529167,
+        "recall_at_10": 0.523203,
+        "queries": 20,
+        "median_latency_ms": 1.386
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.4,
+        "mrr_at_10": 0.553333,
+        "recall_at_10": 0.584913,
+        "queries": 20,
+        "median_latency_ms": 1.408
+      },
+      "semantic_full": {
+        "precision_at_5": 0.38,
+        "mrr_at_10": 0.689365,
+        "recall_at_10": 0.577949,
+        "queries": 20,
+        "median_latency_ms": 4.107
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.38,
+        "mrr_at_10": 0.6875,
+        "recall_at_10": 0.538068,
+        "queries": 20,
+        "median_latency_ms": 5.037
+      },
+      "hybrid": {
+        "precision_at_5": 0.45,
+        "mrr_at_10": 0.644722,
+        "recall_at_10": 0.584675,
+        "queries": 20,
+        "median_latency_ms": 7.413
+      }
+    }
+  },
+  "no_proxy_relevant_queries": [
+    "V04",
+    "V07",
+    "T01",
+    "T10",
+    "T13",
+    "T20"
+  ],
+  "judgment_details": {
+    "reviewer": "Codex",
+    "independent_second_review": false,
+    "input_pool": "Union of the six methods' Top 10 for each query. Original candidate membership and rankings reproduced.",
+    "rubric": {
+      "0": "Outside intent",
+      "1": "Relevant context or partial answer",
+      "2": "Direct relevance"
+    },
+    "relevant_threshold": 1,
+    "grade_counts": {
+      "0": 493,
+      "1": 150,
+      "2": 91
+    },
+    "pilot_retained": 41,
+    "new_judgments": 693,
+    "judgments_sha256": "3f367e8cbdbb8f4f8b900e03ff7a67540b2e624cee2bc547526f93b8c326fda0",
+    "recall_scope": "Pooled relevant documents. Queries with no grade 1 or 2 are excluded from mean recall.",
+    "queries_with_no_relevant": [],
+    "queries_with_no_direct": [
+      "T01",
+      "T02",
+      "T10",
+      "T11",
+      "T13",
+      "T18",
+      "T19",
+      "T20",
+      "V04",
+      "V07",
+      "V08"
+    ]
+  }
+}

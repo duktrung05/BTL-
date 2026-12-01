@@ -1,0 +1,120 @@
+{
+  "created_at_utc": "2026-11-24T14:01:27.146439+00:00",
+  "majority_class": "Cardiovascular diseases",
+  "majority_baseline": {
+    "accuracy": 0.212465,
+    "macro_precision": 0.042493,
+    "macro_recall": 0.2,
+    "macro_f1": 0.070093,
+    "weighted_f1": 0.074462,
+    "per_class": {
+      "Cardiovascular diseases": {
+        "precision": 0.212465,
+        "recall": 1.0,
+        "f1": 0.350467,
+        "support": 150
+      },
+      "Digestive system diseases": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 106
+      },
+      "General pathological conditions": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      },
+      "Neoplasms": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      },
+      "Nervous system diseases": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      }
+    },
+    "confusion_matrix": [
+      [
+        150,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        106,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "class_order": [
+      "Cardiovascular diseases",
+      "Digestive system diseases",
+      "General pathological conditions",
+      "Neoplasms",
+      "Nervous system diseases"
+    ],
+    "total": 706
+  },
+  "one_error_per_class": [
+    {
+      "id": "DOC_81d316e2e4cd",
+      "label": "Cardiovascular diseases",
+      "prediction": "General pathological conditions",
+      "title": "Posttachycardia T-wave changes."
+    },
+    {
+      "id": "DOC_e7fe07e2ee4b",
+      "label": "Digestive system diseases",
+      "prediction": "General pathological conditions",
+      "title": "Abnormal membrane physical properties of red cells in McLeod syndrome."
+    },
+    {
+      "id": "DOC_f636dfb7ff54",
+      "label": "General pathological conditions",
+      "prediction": "Cardiovascular diseases",
+      "title": "Comparison of Delphin and BioMedicus pumps."
+    },
+    {
+      "id": "DOC_7b73993814f4",
+      "label": "Neoplasms",
+      "prediction": "General pathological conditions",
+      "title": "Changing demographics in the United States."
+    },
+    {
+      "id": "DOC_1105f73be6f6",
+      "label": "Nervous system diseases",
+      "prediction": "Cardiovascular diseases",
+      "title": "Ventilatory function as a predictor of fatal stroke."
+    }
+  ]
+}

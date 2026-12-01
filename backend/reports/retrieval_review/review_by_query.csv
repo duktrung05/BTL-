@@ -1,0 +1,181 @@
+﻿query_id,split,query,mode,pool_size,relevant_in_pool,direct_in_pool,precision_at_5,mrr_at_10,recall_at_10,direct_precision_at_5
+V01,validation,hypertension blood pressure,keyword,23,22,19,0.8,1.0,0.4090909090909091,0.8
+V01,validation,hypertension blood pressure,keyword_bigram,23,22,19,1.0,1.0,0.45454545454545453,0.8
+V01,validation,hypertension blood pressure,keyword_split_hyphens,23,22,19,0.8,1.0,0.4090909090909091,0.8
+V01,validation,hypertension blood pressure,semantic_full,23,22,19,1.0,1.0,0.45454545454545453,0.8
+V01,validation,hypertension blood pressure,semantic_chunks,23,22,19,1.0,1.0,0.45454545454545453,1.0
+V01,validation,hypertension blood pressure,hybrid,23,22,19,1.0,1.0,0.4090909090909091,1.0
+V02,validation,reopening blocked heart arteries after an attack,keyword,27,11,2,0.2,0.2,0.09090909090909091,0.0
+V02,validation,reopening blocked heart arteries after an attack,keyword_bigram,27,11,2,0.2,0.2,0.18181818181818182,0.0
+V02,validation,reopening blocked heart arteries after an attack,keyword_split_hyphens,27,11,2,0.2,0.25,0.09090909090909091,0.0
+V02,validation,reopening blocked heart arteries after an attack,semantic_full,27,11,2,0.4,0.25,0.45454545454545453,0.0
+V02,validation,reopening blocked heart arteries after an attack,semantic_chunks,27,11,2,0.4,1.0,0.6363636363636364,0.0
+V02,validation,reopening blocked heart arteries after an attack,hybrid,27,11,2,0.4,0.5,0.2727272727272727,0.0
+V03,validation,helicobacter pylori peptic ulcer,keyword,15,15,10,1.0,1.0,0.6666666666666666,1.0
+V03,validation,helicobacter pylori peptic ulcer,keyword_bigram,15,15,10,1.0,1.0,0.6666666666666666,0.8
+V03,validation,helicobacter pylori peptic ulcer,keyword_split_hyphens,15,15,10,1.0,1.0,0.6666666666666666,1.0
+V03,validation,helicobacter pylori peptic ulcer,semantic_full,15,15,10,1.0,1.0,0.6666666666666666,0.8
+V03,validation,helicobacter pylori peptic ulcer,semantic_chunks,15,15,10,1.0,1.0,0.6666666666666666,0.8
+V03,validation,helicobacter pylori peptic ulcer,hybrid,15,15,10,1.0,1.0,0.6666666666666666,0.6
+V04,validation,how can chronic intestinal inflammation return after surgery,keyword,30,6,0,0.4,0.5,0.5,0.0
+V04,validation,how can chronic intestinal inflammation return after surgery,keyword_bigram,30,6,0,0.4,1.0,0.3333333333333333,0.0
+V04,validation,how can chronic intestinal inflammation return after surgery,keyword_split_hyphens,30,6,0,0.2,0.5,0.5,0.0
+V04,validation,how can chronic intestinal inflammation return after surgery,semantic_full,30,6,0,0.2,0.5,0.3333333333333333,0.0
+V04,validation,how can chronic intestinal inflammation return after surgery,semantic_chunks,30,6,0,0.2,0.25,0.3333333333333333,0.0
+V04,validation,how can chronic intestinal inflammation return after surgery,hybrid,30,6,0,0.2,0.25,0.5,0.0
+V05,validation,mortality in sepsis,keyword,33,8,3,1.0,1.0,0.875,0.4
+V05,validation,mortality in sepsis,keyword_bigram,33,8,3,0.0,0.1111111111111111,0.125,0.0
+V05,validation,mortality in sepsis,keyword_split_hyphens,33,8,3,1.0,1.0,0.875,0.4
+V05,validation,mortality in sepsis,semantic_full,33,8,3,0.0,0,0.0,0.0
+V05,validation,mortality in sepsis,semantic_chunks,33,8,3,0.4,1.0,0.375,0.4
+V05,validation,mortality in sepsis,hybrid,33,8,3,0.6,1.0,0.75,0.4
+V06,validation,breathing machine after critical lung injury,keyword,27,9,1,0.2,1.0,0.2222222222222222,0.0
+V06,validation,breathing machine after critical lung injury,keyword_bigram,27,9,1,0.8,1.0,0.5555555555555556,0.2
+V06,validation,breathing machine after critical lung injury,keyword_split_hyphens,27,9,1,0.2,1.0,0.2222222222222222,0.0
+V06,validation,breathing machine after critical lung injury,semantic_full,27,9,1,0.6,1.0,0.4444444444444444,0.0
+V06,validation,breathing machine after critical lung injury,semantic_chunks,27,9,1,0.4,0.5,0.5555555555555556,0.0
+V06,validation,breathing machine after critical lung injury,hybrid,27,9,1,0.4,0.5,0.3333333333333333,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,keyword,26,7,0,0.4,1.0,0.5714285714285714,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,keyword_bigram,26,7,0,0.8,1.0,0.5714285714285714,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,keyword_split_hyphens,26,7,0,0.6,1.0,0.7142857142857143,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,semantic_full,26,7,0,0.2,1.0,0.2857142857142857,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,semantic_chunks,26,7,0,0.2,0.25,0.2857142857142857,0.0
+V07,validation,breast cancer sentinel lymph node biopsy,hybrid,26,7,0,0.4,1.0,0.2857142857142857,0.0
+V08,validation,does radiation reduce the return of prostate cancer,keyword,22,11,0,0.8,1.0,0.6363636363636364,0.0
+V08,validation,does radiation reduce the return of prostate cancer,keyword_bigram,22,11,0,0.8,1.0,0.7272727272727273,0.0
+V08,validation,does radiation reduce the return of prostate cancer,keyword_split_hyphens,22,11,0,0.8,1.0,0.6363636363636364,0.0
+V08,validation,does radiation reduce the return of prostate cancer,semantic_full,22,11,0,0.4,0.25,0.2727272727272727,0.0
+V08,validation,does radiation reduce the return of prostate cancer,semantic_chunks,22,11,0,0.4,1.0,0.2727272727272727,0.0
+V08,validation,does radiation reduce the return of prostate cancer,hybrid,22,11,0,0.4,1.0,0.5454545454545454,0.0
+V09,validation,antiepileptic drug refractory epilepsy,keyword,23,17,3,1.0,1.0,0.47058823529411764,0.6
+V09,validation,antiepileptic drug refractory epilepsy,keyword_bigram,23,17,3,1.0,1.0,0.5882352941176471,0.2
+V09,validation,antiepileptic drug refractory epilepsy,keyword_split_hyphens,23,17,3,1.0,1.0,0.47058823529411764,0.6
+V09,validation,antiepileptic drug refractory epilepsy,semantic_full,23,17,3,1.0,1.0,0.47058823529411764,0.0
+V09,validation,antiepileptic drug refractory epilepsy,semantic_chunks,23,17,3,1.0,1.0,0.47058823529411764,0.0
+V09,validation,antiepileptic drug refractory epilepsy,hybrid,23,17,3,1.0,1.0,0.5294117647058824,0.4
+V10,validation,worsening memory in older people with dementia,keyword,22,16,7,1.0,1.0,0.5,0.6
+V10,validation,worsening memory in older people with dementia,keyword_bigram,22,16,7,0.8,1.0,0.4375,0.6
+V10,validation,worsening memory in older people with dementia,keyword_split_hyphens,22,16,7,1.0,1.0,0.5625,0.6
+V10,validation,worsening memory in older people with dementia,semantic_full,22,16,7,1.0,1.0,0.5625,0.6
+V10,validation,worsening memory in older people with dementia,semantic_chunks,22,16,7,0.8,1.0,0.5625,0.4
+V10,validation,worsening memory in older people with dementia,hybrid,22,16,7,1.0,1.0,0.5625,0.6
+T01,test,atrial fibrillation stroke anticoagulation,keyword,19,4,0,0.0,0.16666666666666666,0.75,0.0
+T01,test,atrial fibrillation stroke anticoagulation,keyword_bigram,19,4,0,0.0,0.125,0.5,0.0
+T01,test,atrial fibrillation stroke anticoagulation,keyword_split_hyphens,19,4,0,0.0,0.16666666666666666,0.75,0.0
+T01,test,atrial fibrillation stroke anticoagulation,semantic_full,19,4,0,0.0,0.14285714285714285,0.25,0.0
+T01,test,atrial fibrillation stroke anticoagulation,semantic_chunks,19,4,0,0.0,0.1,0.25,0.0
+T01,test,atrial fibrillation stroke anticoagulation,hybrid,19,4,0,0.0,0.125,0.25,0.0
+T02,test,swollen legs caused by a weak heart pump,keyword,29,7,0,0.2,0.2,0.42857142857142855,0.0
+T02,test,swollen legs caused by a weak heart pump,keyword_bigram,29,7,0,0.0,0,0.0,0.0
+T02,test,swollen legs caused by a weak heart pump,keyword_split_hyphens,29,7,0,0.2,0.2,0.2857142857142857,0.0
+T02,test,swollen legs caused by a weak heart pump,semantic_full,29,7,0,0.2,0.25,0.2857142857142857,0.0
+T02,test,swollen legs caused by a weak heart pump,semantic_chunks,29,7,0,0.2,0.2,0.2857142857142857,0.0
+T02,test,swollen legs caused by a weak heart pump,hybrid,29,7,0,0.0,0.125,0.42857142857142855,0.0
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,keyword,22,11,5,0.8,1.0,0.5454545454545454,0.2
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,keyword_bigram,22,11,5,0.6,0.5,0.45454545454545453,0.2
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,keyword_split_hyphens,22,11,5,0.8,1.0,0.6363636363636364,0.2
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,semantic_full,22,11,5,0.8,1.0,0.6363636363636364,0.4
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,semantic_chunks,22,11,5,0.6,1.0,0.6363636363636364,0.2
+T03,test,which studies evaluated balloon treatment for narrowed coronary vessels,hybrid,22,11,5,1.0,1.0,0.6363636363636364,0.4
+T04,test,congestive heart failure exercise capacity,keyword,22,14,7,1.0,1.0,0.6428571428571429,0.6
+T04,test,congestive heart failure exercise capacity,keyword_bigram,22,14,7,0.8,1.0,0.5,0.2
+T04,test,congestive heart failure exercise capacity,keyword_split_hyphens,22,14,7,1.0,1.0,0.6428571428571429,0.4
+T04,test,congestive heart failure exercise capacity,semantic_full,22,14,7,0.8,1.0,0.5,0.6
+T04,test,congestive heart failure exercise capacity,semantic_chunks,22,14,7,0.8,1.0,0.42857142857142855,0.6
+T04,test,congestive heart failure exercise capacity,hybrid,22,14,7,1.0,1.0,0.5714285714285714,0.8
+T05,test,esophageal reflux pH monitoring,keyword,17,14,11,0.8,1.0,0.6428571428571429,0.6
+T05,test,esophageal reflux pH monitoring,keyword_bigram,17,14,11,0.8,1.0,0.5714285714285714,0.6
+T05,test,esophageal reflux pH monitoring,keyword_split_hyphens,17,14,11,1.0,1.0,0.6428571428571429,0.8
+T05,test,esophageal reflux pH monitoring,semantic_full,17,14,11,0.8,1.0,0.5714285714285714,0.8
+T05,test,esophageal reflux pH monitoring,semantic_chunks,17,14,11,0.8,1.0,0.5714285714285714,0.8
+T05,test,esophageal reflux pH monitoring,hybrid,17,14,11,0.8,1.0,0.6428571428571429,0.6
+T06,test,long-term damage to the liver from heavy drinking,keyword,31,10,7,0.4,0.5,0.3,0.4
+T06,test,long-term damage to the liver from heavy drinking,keyword_bigram,31,10,7,0.0,0.16666666666666666,0.2,0.0
+T06,test,long-term damage to the liver from heavy drinking,keyword_split_hyphens,31,10,7,0.2,0.3333333333333333,0.3,0.2
+T06,test,long-term damage to the liver from heavy drinking,semantic_full,31,10,7,0.4,1.0,0.5,0.4
+T06,test,long-term damage to the liver from heavy drinking,semantic_chunks,31,10,7,0.6,1.0,0.5,0.4
+T06,test,long-term damage to the liver from heavy drinking,hybrid,31,10,7,1.0,1.0,0.7,0.6
+T07,test,how is inflammation of the pancreas recognized on imaging,keyword,26,7,3,0.2,0.25,0.2857142857142857,0.2
+T07,test,how is inflammation of the pancreas recognized on imaging,keyword_bigram,26,7,3,0.0,0.125,0.14285714285714285,0.0
+T07,test,how is inflammation of the pancreas recognized on imaging,keyword_split_hyphens,26,7,3,0.2,0.25,0.2857142857142857,0.2
+T07,test,how is inflammation of the pancreas recognized on imaging,semantic_full,26,7,3,0.4,1.0,0.5714285714285714,0.4
+T07,test,how is inflammation of the pancreas recognized on imaging,semantic_chunks,26,7,3,0.4,1.0,0.5714285714285714,0.4
+T07,test,how is inflammation of the pancreas recognized on imaging,hybrid,26,7,3,0.4,0.5,0.42857142857142855,0.2
+T08,test,colorectal adenoma colonoscopic screening,keyword,22,7,1,0.6,0.3333333333333333,0.7142857142857143,0.2
+T08,test,colorectal adenoma colonoscopic screening,keyword_bigram,22,7,1,0.6,0.3333333333333333,0.7142857142857143,0.2
+T08,test,colorectal adenoma colonoscopic screening,keyword_split_hyphens,22,7,1,0.6,0.3333333333333333,0.7142857142857143,0.2
+T08,test,colorectal adenoma colonoscopic screening,semantic_full,22,7,1,0.4,0.5,0.5714285714285714,0.2
+T08,test,colorectal adenoma colonoscopic screening,semantic_chunks,22,7,1,0.6,0.5,0.7142857142857143,0.2
+T08,test,colorectal adenoma colonoscopic screening,hybrid,22,7,1,1.0,1.0,0.7142857142857143,0.2
+T09,test,renal failure hemodialysis survival,keyword,27,7,1,0.6,1.0,0.7142857142857143,0.2
+T09,test,renal failure hemodialysis survival,keyword_bigram,27,7,1,0.6,1.0,0.7142857142857143,0.2
+T09,test,renal failure hemodialysis survival,keyword_split_hyphens,27,7,1,0.6,1.0,0.8571428571428571,0.2
+T09,test,renal failure hemodialysis survival,semantic_full,27,7,1,0.6,1.0,0.7142857142857143,0.2
+T09,test,renal failure hemodialysis survival,semantic_chunks,27,7,1,0.6,1.0,0.42857142857142855,0.2
+T09,test,renal failure hemodialysis survival,hybrid,27,7,1,0.6,1.0,0.5714285714285714,0.2
+T10,test,weak bones and broken hips in older adults,keyword,25,2,0,0.0,0,0.0,0.0
+T10,test,weak bones and broken hips in older adults,keyword_bigram,25,2,0,0.0,0,0.0,0.0
+T10,test,weak bones and broken hips in older adults,keyword_split_hyphens,25,2,0,0.0,0,0.0,0.0
+T10,test,weak bones and broken hips in older adults,semantic_full,25,2,0,0.4,0.5,1.0,0.0
+T10,test,weak bones and broken hips in older adults,semantic_chunks,25,2,0,0.4,0.3333333333333333,1.0,0.0
+T10,test,weak bones and broken hips in older adults,hybrid,25,2,0,0.0,0.1111111111111111,0.5,0.0
+T11,test,what evidence links smoking to reduced lung function,keyword,23,1,0,0.0,0,0.0,0.0
+T11,test,what evidence links smoking to reduced lung function,keyword_bigram,23,1,0,0.0,0,0.0,0.0
+T11,test,what evidence links smoking to reduced lung function,keyword_split_hyphens,23,1,0,0.0,0,0.0,0.0
+T11,test,what evidence links smoking to reduced lung function,semantic_full,23,1,0,0.2,1.0,1.0,0.0
+T11,test,what evidence links smoking to reduced lung function,semantic_chunks,23,1,0,0.2,0.25,1.0,0.0
+T11,test,what evidence links smoking to reduced lung function,hybrid,23,1,0,0.0,0,0.0,0.0
+T12,test,rheumatoid arthritis methotrexate,keyword,21,3,1,0.4,0.5,1.0,0.2
+T12,test,rheumatoid arthritis methotrexate,keyword_bigram,21,3,1,0.6,0.5,1.0,0.2
+T12,test,rheumatoid arthritis methotrexate,keyword_split_hyphens,21,3,1,0.4,0.5,1.0,0.2
+T12,test,rheumatoid arthritis methotrexate,semantic_full,21,3,1,0.4,1.0,0.6666666666666666,0.2
+T12,test,rheumatoid arthritis methotrexate,semantic_chunks,21,3,1,0.2,1.0,0.6666666666666666,0.2
+T12,test,rheumatoid arthritis methotrexate,hybrid,21,3,1,0.4,1.0,0.6666666666666666,0.2
+T13,test,ovarian cancer carboplatin response,keyword,24,6,0,0.2,0.25,0.6666666666666666,0.0
+T13,test,ovarian cancer carboplatin response,keyword_bigram,24,6,0,0.4,0.3333333333333333,0.6666666666666666,0.0
+T13,test,ovarian cancer carboplatin response,keyword_split_hyphens,24,6,0,0.2,0.25,0.6666666666666666,0.0
+T13,test,ovarian cancer carboplatin response,semantic_full,24,6,0,0.4,0.3333333333333333,0.5,0.0
+T13,test,ovarian cancer carboplatin response,semantic_chunks,24,6,0,0.4,1.0,0.5,0.0
+T13,test,ovarian cancer carboplatin response,hybrid,24,6,0,0.4,0.5,0.6666666666666666,0.0
+T14,test,detecting bowel tumors by looking for hidden blood in stool,keyword,24,4,2,0.4,0.3333333333333333,0.75,0.2
+T14,test,detecting bowel tumors by looking for hidden blood in stool,keyword_bigram,24,4,2,0.4,0.5,0.75,0.2
+T14,test,detecting bowel tumors by looking for hidden blood in stool,keyword_split_hyphens,24,4,2,0.4,0.3333333333333333,0.75,0.2
+T14,test,detecting bowel tumors by looking for hidden blood in stool,semantic_full,24,4,2,0.4,1.0,0.5,0.2
+T14,test,detecting bowel tumors by looking for hidden blood in stool,semantic_chunks,24,4,2,0.4,1.0,0.75,0.2
+T14,test,detecting bowel tumors by looking for hidden blood in stool,hybrid,24,4,2,0.4,0.5,0.75,0.2
+T15,test,which imaging methods are used to find cancer spread to the bones,keyword,30,3,2,0.0,0.14285714285714285,0.6666666666666666,0.0
+T15,test,which imaging methods are used to find cancer spread to the bones,keyword_bigram,30,3,2,0.0,0,0.0,0.0
+T15,test,which imaging methods are used to find cancer spread to the bones,keyword_split_hyphens,30,3,2,0.2,0.2,0.6666666666666666,0.2
+T15,test,which imaging methods are used to find cancer spread to the bones,semantic_full,30,3,2,0.2,0.5,0.6666666666666666,0.0
+T15,test,which imaging methods are used to find cancer spread to the bones,semantic_chunks,30,3,2,0.2,1.0,0.3333333333333333,0.0
+T15,test,which imaging methods are used to find cancer spread to the bones,hybrid,30,3,2,0.4,1.0,0.6666666666666666,0.2
+T16,test,lung cancer small cell chemotherapy response,keyword,25,4,2,0.2,0.5,1.0,0.0
+T16,test,lung cancer small cell chemotherapy response,keyword_bigram,25,4,2,0.4,1.0,0.75,0.0
+T16,test,lung cancer small cell chemotherapy response,keyword_split_hyphens,25,4,2,0.2,0.5,0.5,0.2
+T16,test,lung cancer small cell chemotherapy response,semantic_full,25,4,2,0.2,1.0,0.25,0.2
+T16,test,lung cancer small cell chemotherapy response,semantic_chunks,25,4,2,0.2,1.0,0.25,0.2
+T16,test,lung cancer small cell chemotherapy response,hybrid,25,4,2,0.2,0.5,0.5,0.2
+T17,test,parkinson levodopa motor fluctuations,keyword,22,8,4,1.0,1.0,0.875,0.8
+T17,test,parkinson levodopa motor fluctuations,keyword_bigram,22,8,4,1.0,1.0,0.75,0.8
+T17,test,parkinson levodopa motor fluctuations,keyword_split_hyphens,22,8,4,1.0,1.0,0.75,0.8
+T17,test,parkinson levodopa motor fluctuations,semantic_full,22,8,4,0.6,1.0,0.625,0.4
+T17,test,parkinson levodopa motor fluctuations,semantic_chunks,22,8,4,0.8,1.0,0.625,0.6
+T17,test,parkinson levodopa motor fluctuations,hybrid,22,8,4,0.8,1.0,0.75,0.6
+T18,test,pain shooting down a leg from a slipped disc,keyword,27,4,0,0.6,1.0,0.75,0.0
+T18,test,pain shooting down a leg from a slipped disc,keyword_bigram,27,4,0,0.4,1.0,0.75,0.0
+T18,test,pain shooting down a leg from a slipped disc,keyword_split_hyphens,27,4,0,0.6,1.0,0.75,0.0
+T18,test,pain shooting down a leg from a slipped disc,semantic_full,27,4,0,0.2,0.25,0.25,0.0
+T18,test,pain shooting down a leg from a slipped disc,semantic_chunks,27,4,0,0.0,0.16666666666666666,0.25,0.0
+T18,test,pain shooting down a leg from a slipped disc,hybrid,27,4,0,0.2,0.3333333333333333,0.75,0.0
+T19,test,how did studies measure persistent headache after head injury,keyword,27,1,0,0.2,1.0,1.0,0.0
+T19,test,how did studies measure persistent headache after head injury,keyword_bigram,27,1,0,0.2,1.0,1.0,0.0
+T19,test,how did studies measure persistent headache after head injury,keyword_split_hyphens,27,1,0,0.2,1.0,1.0,0.0
+T19,test,how did studies measure persistent headache after head injury,semantic_full,27,1,0,0.2,0.2,1.0,0.0
+T19,test,how did studies measure persistent headache after head injury,semantic_chunks,27,1,0,0.2,0.2,1.0,0.0
+T19,test,how did studies measure persistent headache after head injury,hybrid,27,1,0,0.2,1.0,1.0,0.0
+T20,test,multiple sclerosis optic neuritis MRI,keyword,23,2,0,0.2,1.0,0.5,0.0
+T20,test,multiple sclerosis optic neuritis MRI,keyword_bigram,23,2,0,0.2,1.0,1.0,0.0
+T20,test,multiple sclerosis optic neuritis MRI,keyword_split_hyphens,23,2,0,0.2,1.0,0.5,0.0
+T20,test,multiple sclerosis optic neuritis MRI,semantic_full,23,2,0,0.0,0.1111111111111111,0.5,0.0
+T20,test,multiple sclerosis optic neuritis MRI,semantic_chunks,23,2,0,0.0,0,0.0,0.0
+T20,test,multiple sclerosis optic neuritis MRI,hybrid,23,2,0,0.2,0.2,0.5,0.0
