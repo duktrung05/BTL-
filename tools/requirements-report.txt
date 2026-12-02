@@ -1,4 +1,0 @@
-# Optional: only needed to generate and render the PDF, not to run the web app.
-reportlab
-pymupdf
-pypdf

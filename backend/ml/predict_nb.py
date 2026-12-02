@@ -14,7 +14,7 @@ DEFAULT_MODEL = BACKEND_DIR / "artifacts" / "naive_bayes_model.pkl"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("text", nargs="?", help="English medical abstract or query")
+    parser.add_argument("text", nargs="?", help="Vietnamese medical passage or query")
     parser.add_argument("--file", type=Path, help="Read text from a UTF-8 file")
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     args = parser.parse_args()

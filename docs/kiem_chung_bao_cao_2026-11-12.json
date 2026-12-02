@@ -1,0 +1,29 @@
+{
+  "checked_date": "2026-11-12",
+  "manifest_hashes_match": true,
+  "total_records": 4699,
+  "duplicate_ids": 0,
+  "cross_split_content_leakage": 0,
+  "saved_metrics_match": true,
+  "correct_test_predictions": 549,
+  "test_records": 706,
+  "test_metrics": {
+    "accuracy": 0.77762,
+    "macro_precision": 0.780306,
+    "macro_recall": 0.782918,
+    "macro_f1": 0.780375,
+    "weighted_f1": 0.773612,
+    "class_order": [
+      "Cardiovascular diseases",
+      "Digestive system diseases",
+      "General pathological conditions",
+      "Neoplasms",
+      "Nervous system diseases"
+    ],
+    "total": 706
+  },
+  "experiments": 27,
+  "final_vocabulary_size": 13622,
+  "demo_query": "coronary artery disease and myocardial infarction treatment",
+  "demo_prediction": "Cardiovascular diseases"
+}

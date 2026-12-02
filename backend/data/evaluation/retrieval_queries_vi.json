@@ -1,0 +1,182 @@
+[
+  {
+    "id": "VVI01",
+    "split": "validation",
+    "kind": "question",
+    "topic": "huyết áp",
+    "query": "tăng huyết áp và cách phòng ngừa",
+    "intent": "tăng huyết áp và cách phòng ngừa",
+    "required_patterns": [
+      "huyết áp",
+      "phòng|điều trị"
+    ]
+  },
+  {
+    "id": "VVI02",
+    "split": "validation",
+    "kind": "question",
+    "topic": "mẹ và bé",
+    "query": "chăm sóc trẻ sơ sinh",
+    "intent": "chăm sóc trẻ sơ sinh",
+    "required_patterns": [
+      "trẻ sơ sinh",
+      "chăm sóc"
+    ]
+  },
+  {
+    "id": "VVI03",
+    "split": "validation",
+    "kind": "question",
+    "topic": "dinh dưỡng",
+    "query": "thực phẩm giàu vitamin C",
+    "intent": "thực phẩm giàu vitamin C",
+    "required_patterns": [
+      "vitamin c",
+      "thực phẩm|rau|quả"
+    ]
+  },
+  {
+    "id": "VVI04",
+    "split": "validation",
+    "kind": "question",
+    "topic": "khỏe đẹp",
+    "query": "chăm sóc da mụn",
+    "intent": "chăm sóc da mụn",
+    "required_patterns": [
+      "mụn",
+      "da"
+    ]
+  },
+  {
+    "id": "VVI05",
+    "split": "validation",
+    "kind": "question",
+    "topic": "tiêu hóa",
+    "query": "viêm loét dạ dày",
+    "intent": "viêm loét dạ dày",
+    "required_patterns": [
+      "dạ dày",
+      "viêm|loét"
+    ]
+  },
+  {
+    "id": "TVI01",
+    "split": "test",
+    "kind": "question",
+    "topic": "dinh dưỡng",
+    "query": "ăn gì để bổ sung canxi",
+    "intent": "ăn gì để bổ sung canxi",
+    "required_patterns": [
+      "canxi",
+      "ăn|thực phẩm"
+    ]
+  },
+  {
+    "id": "TVI02",
+    "split": "test",
+    "kind": "question",
+    "topic": "mẹ và bé",
+    "query": "dinh dưỡng trong thai kỳ",
+    "intent": "dinh dưỡng trong thai kỳ",
+    "required_patterns": [
+      "thai|mang thai",
+      "dinh dưỡng"
+    ]
+  },
+  {
+    "id": "TVI03",
+    "split": "test",
+    "kind": "question",
+    "topic": "sức khỏe",
+    "query": "nguyên nhân gây đau đầu",
+    "intent": "nguyên nhân gây đau đầu",
+    "required_patterns": [
+      "đau đầu",
+      "nguyên nhân"
+    ]
+  },
+  {
+    "id": "TVI04",
+    "split": "test",
+    "kind": "question",
+    "topic": "khỏe đẹp",
+    "query": "bảo vệ da bằng kem chống nắng",
+    "intent": "bảo vệ da bằng kem chống nắng",
+    "required_patterns": [
+      "chống nắng",
+      "da"
+    ]
+  },
+  {
+    "id": "TVI05",
+    "split": "test",
+    "kind": "question",
+    "topic": "tiểu đường",
+    "query": "phòng ngừa bệnh tiểu đường",
+    "intent": "phòng ngừa bệnh tiểu đường",
+    "required_patterns": [
+      "tiểu đường|đái tháo đường",
+      "phòng"
+    ]
+  },
+  {
+    "id": "TVI06",
+    "split": "test",
+    "kind": "question",
+    "topic": "mẹ và bé",
+    "query": "trẻ nhỏ bị sốt cần chăm sóc thế nào",
+    "intent": "trẻ nhỏ bị sốt cần chăm sóc thế nào",
+    "required_patterns": [
+      "trẻ",
+      "sốt"
+    ]
+  },
+  {
+    "id": "TVI07",
+    "split": "test",
+    "kind": "question",
+    "topic": "giấc ngủ",
+    "query": "cải thiện giấc ngủ ở người cao tuổi",
+    "intent": "cải thiện giấc ngủ ở người cao tuổi",
+    "required_patterns": [
+      "ngủ",
+      "cao tuổi|người già"
+    ]
+  },
+  {
+    "id": "TVI08",
+    "split": "test",
+    "kind": "question",
+    "topic": "dinh dưỡng",
+    "query": "thực phẩm giàu chất xơ",
+    "intent": "thực phẩm giàu chất xơ",
+    "required_patterns": [
+      "chất xơ",
+      "thực phẩm|rau"
+    ]
+  },
+  {
+    "id": "TVI09",
+    "split": "test",
+    "kind": "question",
+    "topic": "khỏe đẹp",
+    "query": "nguyên nhân rụng tóc",
+    "intent": "nguyên nhân rụng tóc",
+    "required_patterns": [
+      "rụng tóc",
+      "nguyên nhân"
+    ]
+  },
+  {
+    "id": "TVI10",
+    "split": "test",
+    "kind": "question",
+    "topic": "vận động",
+    "query": "tập thể dục giúp bảo vệ tim mạch",
+    "intent": "tập thể dục giúp bảo vệ tim mạch",
+    "required_patterns": [
+      "tập thể dục|vận động",
+      "tim mạch"
+    ]
+  }
+]

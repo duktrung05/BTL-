@@ -62,7 +62,7 @@ def main():
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "knn_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     with (REPORTS / "knn_test_queries.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(outcomes[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(outcomes[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(outcomes)
     print(json.dumps({**metrics, "demo_documents": len(demo.documents)}, indent=2))

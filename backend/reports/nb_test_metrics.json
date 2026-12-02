@@ -1,80 +1,107 @@
 {
-  "created_at_utc": "2026-11-24T13:56:47.292902+00:00",
+  "created_at_utc": "2026-12-02T03:49:39.043793+00:00",
+  "source": "mtue29/vietnamese-medical-dataset",
+  "language": "vi",
+  "category_names": {
+    "dinh-duong": "Dinh d\u01b0\u1ee1ng",
+    "gioi_tinh": "Gi\u1edbi t\u00ednh v\u00e0 sinh s\u1ea3n",
+    "khoe_dep": "Kh\u1ecfe \u0111\u1eb9p",
+    "me_va_be": "M\u1eb9 v\u00e0 b\u00e9",
+    "nguoi_cao_tuoi": "Ng\u01b0\u1eddi cao tu\u1ed5i",
+    "phong_benh_song_khoe": "Ph\u00f2ng b\u1ec7nh v\u00e0 s\u1ed1ng kh\u1ecfe",
+    "tin_tuc_suc_khoe": "Tin t\u1ee9c s\u1ee9c kh\u1ecfe"
+  },
   "implementation": "pure-python MultinomialNB (dependency-free reference implementation)",
   "selection_metric": "validation_macro_f1",
   "text_field": "abstract",
   "best_configuration": {
-    "experiment": 10,
-    "model": "NB-2",
+    "experiment": 19,
+    "model": "NB-3",
     "mode": "tfidf",
     "ngram_range": [
       1,
-      1
+      2
     ],
     "min_df": 2,
     "alpha": 0.1,
     "max_features": 40000,
-    "vocabulary_size": 12351,
-    "validation_accuracy": 0.794034,
-    "validation_macro_f1": 0.79257,
-    "validation_macro_precision": 0.791683,
-    "validation_macro_recall": 0.796051,
-    "vectorization_seconds": 1.817,
-    "model_seconds": 0.244
+    "vocabulary_size": 40000,
+    "validation_accuracy": 0.68381,
+    "validation_macro_f1": 0.678907,
+    "validation_macro_precision": 0.680218,
+    "validation_macro_recall": 0.683809,
+    "vectorization_seconds": 2.673,
+    "model_seconds": 0.329
   },
-  "final_training_records": 3993,
-  "test_records": 706,
+  "final_training_records": 5950,
+  "test_records": 1050,
   "class_order": [
-    "Cardiovascular diseases",
-    "Digestive system diseases",
-    "General pathological conditions",
-    "Neoplasms",
-    "Nervous system diseases"
+    "dinh-duong",
+    "gioi_tinh",
+    "khoe_dep",
+    "me_va_be",
+    "nguoi_cao_tuoi",
+    "phong_benh_song_khoe",
+    "tin_tuc_suc_khoe"
   ],
   "test_metrics": {
-    "accuracy": 0.77762,
-    "macro_precision": 0.780306,
-    "macro_recall": 0.782918,
-    "macro_f1": 0.780375,
-    "weighted_f1": 0.773612,
+    "accuracy": 0.659048,
+    "macro_precision": 0.66755,
+    "macro_recall": 0.659048,
+    "macro_f1": 0.656136,
+    "weighted_f1": 0.656136,
     "class_order": [
-      "Cardiovascular diseases",
-      "Digestive system diseases",
-      "General pathological conditions",
-      "Neoplasms",
-      "Nervous system diseases"
+      "dinh-duong",
+      "gioi_tinh",
+      "khoe_dep",
+      "me_va_be",
+      "nguoi_cao_tuoi",
+      "phong_benh_song_khoe",
+      "tin_tuc_suc_khoe"
     ],
-    "total": 706
+    "total": 1050
   },
   "per_class": {
-    "Cardiovascular diseases": {
-      "precision": 0.813665,
-      "recall": 0.873333,
-      "f1": 0.842444,
+    "dinh-duong": {
+      "precision": 0.565217,
+      "recall": 0.866667,
+      "f1": 0.684211,
       "support": 150
     },
-    "Digestive system diseases": {
-      "precision": 0.910891,
-      "recall": 0.867925,
-      "f1": 0.888889,
-      "support": 106
-    },
-    "General pathological conditions": {
-      "precision": 0.601562,
-      "recall": 0.513333,
-      "f1": 0.553957,
+    "gioi_tinh": {
+      "precision": 0.736486,
+      "recall": 0.726667,
+      "f1": 0.731544,
       "support": 150
     },
-    "Neoplasms": {
-      "precision": 0.830189,
-      "recall": 0.88,
-      "f1": 0.854369,
+    "khoe_dep": {
+      "precision": 0.80292,
+      "recall": 0.733333,
+      "f1": 0.766551,
       "support": 150
     },
-    "Nervous system diseases": {
-      "precision": 0.745223,
-      "recall": 0.78,
-      "f1": 0.762215,
+    "me_va_be": {
+      "precision": 0.709091,
+      "recall": 0.52,
+      "f1": 0.6,
+      "support": 150
+    },
+    "nguoi_cao_tuoi": {
+      "precision": 0.582781,
+      "recall": 0.586667,
+      "f1": 0.584718,
+      "support": 150
+    },
+    "phong_benh_song_khoe": {
+      "precision": 0.424242,
+      "recall": 0.373333,
+      "f1": 0.397163,
+      "support": 150
+    },
+    "tin_tuc_suc_khoe": {
+      "precision": 0.852113,
+      "recall": 0.806667,
+      "f1": 0.828767,
       "support": 150
     }
   }

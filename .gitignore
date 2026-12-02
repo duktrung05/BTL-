@@ -9,6 +9,7 @@ __pycache__/
 backend/data/raw/*.jsonl
 backend/data/processed/*
 !backend/data/processed/.gitkeep
+backend/data/uploads/
 .DS_Store
 .runtime/
 .demo.pid
@@ -24,3 +25,6 @@ backend/reports/demo_queries.json
 backend/reports/knn_test_queries.csv
 tmp/
 docs/
+
+backend/data/raw/*.manifest.json
+backend/reports/retrieval_review_vi/

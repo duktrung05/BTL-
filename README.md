@@ -1,185 +1,171 @@
-# MedFind - Gợi ý và tìm abstract y khoa
+# MedFind — Tra cứu kiến thức y khoa tiếng Việt
 
-Bài cuối kì ứng dụng **Naive Bayes + KNN** trên dataset `TimSchopf/medical_abstracts`. Website chạy tại máy, tìm trong **4.699 abstract tiếng Anh** thuộc năm nhóm bệnh. Có thể nhập tiếng Việt hoặc tiếng Anh; một số câu triệu chứng ngắn được chuyển sang từ khóa bằng bảng thuật ngữ tại máy, còn truy vấn tiếng Việt khác được dịch qua MyMemory trước khi xử lý bằng NB/KNN. Không yêu cầu GPU hay API key.
+MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset), thay cho Medical Abstracts tiếng Anh.
 
-## Mở demo
+Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. Luồng RAG luôn trả nguồn để đối chiếu; mặc định tổng hợp trích xuất offline và có thể dùng LLM Ollama chạy cục bộ.
 
-Khi backend đang chạy, mở <http://127.0.0.1:8000> để sử dụng ngay.
+## Chạy demo
 
-1. Mở địa chỉ trên trong trình duyệt.
-2. Nhập truy vấn tiếng Việt có dấu hoặc tiếng Anh, chọn ngôn ngữ nếu cần, rồi chọn **Tìm tài liệu**. Các nút chủ đề mẫu dùng truy vấn tiếng Việt.
-3. Xem nhóm bệnh NB gợi ý và các abstract KNN tìm được; bấm **Đọc abstract** hoặc **Tìm tài liệu tương tự**.
+Python 3.11+; cài dependency nhỏ để hỗ trợ đọc PDF upload:
 
-Dùng Python 3.11+ đã cài và các lệnh terminal bên dưới. Lần chuẩn bị đầu cần Internet để tải dữ liệu và mô hình ngữ nghĩa nếu bật chế độ bổ sung. Sau khi chuẩn bị, tìm bằng tiếng Anh hoạt động offline; dịch truy vấn tiếng Việt qua MyMemory cần Internet.
-
-Cổng mặc định là 8000. Dừng server chạy trong terminal bằng `Ctrl+C`.
-
-## Luồng hoạt động
-
-```text
-Chuẩn bị một lần:
-CSV nguồn -> chuẩn hóa, loại trùng/nhãn xung đột -> chia train/validation/test
-          -> chọn NB trên validation -> fit lại train + validation -> đánh giá test
-          -> fit TF-IDF cho KNN -> đánh giá truy xuất -> lưu model và chỉ mục
-
-Mỗi lượt tìm:
-Web -> truy vấn tiếng Việt -> bảng thuật ngữ ngắn / MyMemory dịch sang tiếng Anh
-    -> truy vấn tiếng Anh -> TF-IDF -> Naive Bayes gợi ý nhóm bệnh
-                                  -> KNN/cosine tìm top-k -> web hiển thị kết quả
-```
-
-- **Naive Bayes** phân loại nội dung truy vấn vào nhóm bệnh.
-- **KNN** tìm k láng giềng gần nhất theo cosine của vector TF-IDF chuẩn hóa L2. Postings giúp tính nhanh điểm cosine chính xác, không thay thuật toán bằng tìm kiếm xấp xỉ.
-- Mặc định tìm toàn kho; lọc nhóm do người dùng chọn. NB không tự loại tài liệu ngoài nhóm gợi ý.
-- Chọn một abstract để tìm tương tự sẽ loại chính abstract đó khỏi kết quả.
-- Model được nạp khi khởi động; không huấn luyện hay fit IDF mỗi lần tìm.
-
-## Truy vấn tiếng Việt
-
-- Chọn `Tự nhận diện`, `Tiếng Việt` hoặc `English`. Nhận diện tự động dựa trên dấu tiếng Việt và một số cụm từ phổ biến; nếu nhận diện sai, chọn ngôn ngữ bằng tay. Nên viết có dấu.
-- Ví dụ: `điều trị tăng huyết áp` được dịch thành `treatment of hypertension`, sau đó cùng bản dịch này được đưa vào cả NB và KNN.
-- Web hiển thị bản dịch và nút sửa để tìm lại bằng tiếng Anh. Abstract kết quả giữ nguyên tiếng Anh.
-- Sáu câu triệu chứng đơn giản (`đau bụng`, `đau đầu`, `đau ngực`, `khó thở`, `tiêu chảy`, `buồn nôn`, có thể kèm `tôi bị`) dùng bảng thuật ngữ tại máy, hỗ trợ cả dạng không dấu. Ví dụ `tôi bị đau bụng` → `abdominal pain`; không suy ra bệnh từ bảng thuật ngữ. Câu có vị trí, thời gian, phủ định hoặc nhiều triệu chứng vẫn đi qua dịch vụ để giữ toàn bộ nội dung.
-- MyMemory nhận các truy vấn tiếng Việt khác. Đây là dịch vụ trực tuyến; không chạy mô hình dịch trong backend. Backend kiểm tra bản dịch có giữ sáu thuật ngữ trên khi chúng xuất hiện trong câu gốc; nếu mất thuật ngữ, thử bản dịch thay thế khớp toàn bộ câu gốc hoặc báo lỗi trước NB/KNN. Kiểm tra này không bảo đảm ý nghĩa, phủ định hay mọi thuật ngữ y khoa đều được dịch đúng.
-- API giới hạn 500 byte UTF-8 mỗi truy vấn dịch; hạn mức ẩn danh theo tài liệu nhà cung cấp là 5.000 ký tự/ngày. Bản dịch thành công được cache trong bộ nhớ tiến trình (tối đa 128 câu); không tự ghi lịch sử truy vấn ra file. Khi mất mạng hoặc hết hạn mức, web báo lỗi và cho phép dùng tiếng Anh, không âm thầm tìm bằng các token tiếng Việt.
-- Nguồn: [đặc tả API MyMemory](https://mymemory.translated.net/doc/spec.php), [hạn mức sử dụng](https://mymemory.translated.net/doc/usagelimits.php).
-
-## Phạm vi dữ liệu
-
-Nguồn: [Medical Abstracts trên Hugging Face](https://huggingface.co/datasets/TimSchopf/medical_abstracts), CSV từ [repository tác giả](https://github.com/sebischair/Medical-Abstracts-TC-Corpus). Giấy phép dữ liệu được khai báo là CC BY-SA 3.0; ghi nguồn khi sử dụng và tuân thủ điều kiện giấy phép.
-
-14.438 dòng nguồn -> loại 6.140 dòng có cùng nội dung xuất hiện dưới nhiều nhãn -> 8.298 dòng -> giới hạn tối đa 1.000/lớp -> **4.699 dòng**.
-
-| Nhóm | Train | Validation | Test |
-|---|---:|---:|---:|
-| Tim mạch | 700 | 150 | 150 |
-| Tiêu hóa | 489 | 104 | 106 |
-| Bệnh lý chung | 700 | 150 | 150 |
-| Khối u | 700 | 150 | 150 |
-| Thần kinh | 700 | 150 | 150 |
-| **Tổng** | **3.289** | **704** | **706** |
-
-Chia lại có phân tầng, seed 42; giữ split/dòng nguồn để truy vết. Đây là thiết lập nội bộ sau lọc và chia lại, không phải split benchmark gốc. Chỉ mục phục vụ demo chứa cả 4.699 abstract; kho đánh giá KNN chỉ có train + validation.
-
-Nguồn chứa abstract, không có bài toàn văn, PMID/DOI/năm xuất bản riêng. Trường tiêu đề được suy ra từ phần đầu abstract, không bảo đảm là tiêu đề bài báo gốc. Nội dung và nhãn là tiếng Anh.
-
-## Kết quả đã kiểm chứng
-
-Thực nghiệm NB/KNN và truy xuất ngữ nghĩa/hybrid được cập nhật ngày 24/11/2026. Kiểm tra lại ngày 01/12/2026: 41/41 tests đạt; dự đoán NB trên 706 mẫu test, 36 chỉ số tổng hợp truy xuất và API ba chế độ đều được đối chiếu thành công. PDF và báo cáo trong `docs/` là tài liệu lịch sử; phần đánh giá truy xuất bên dưới phản ánh bản bổ sung mới.
-
-| Phần | Kết quả |
-|---|---|
-| Audit | PASS; không trùng ID hay nội dung chuẩn hóa giữa các tập |
-| Unit/integration tests | 41/41 đạt, gồm dịch, cosine, chia đoạn và hybrid RRF |
-| NB: Accuracy test | 0,777620 (549/706 mẫu) |
-| NB: Macro F1 test | 0,780375 |
-| KNN: tỷ lệ cùng nhãn trung bình trong top 5 | 0,640793 |
-| KNN: top 1 cùng nhãn | 0,694051 |
-| Kiểm tra HTTP với dữ liệu thật | 10 truy vấn; tìm, lọc, xem chi tiết, gợi ý tương tự và từ chối input rỗng/ngoài từ vựng |
-
-Đã chạy lại toàn bộ 27 cấu hình NB. Cấu hình chọn: TF-IDF unigram, `min_df=2`, `alpha=0.1`. Vocabulary/IDF chỉ học từ train khi chọn cấu hình; sau đó mô hình cuối fit trên train + validation, không dùng test để chọn tham số.
-
-KNN dùng 706 abstract test làm truy vấn, 3.993 abstract train + validation làm kho và tập fit TF-IDF. Các chỉ số cùng nhãn là **proxy**, chưa phải Precision@5 theo đánh giá liên quan của con người. Chưa có chuyên gia kiểm tra toàn bộ nhãn/chất lượng tìm kiếm. Ngày 18/11/2026 đã kiểm tra trên Chrome luồng `tôi bị đau bụng` → `abdominal pain`, nguồn bảng thuật ngữ tại máy và nhóm gợi ý `Hệ tiêu hóa`; không coi đây là xác minh toàn bộ giao diện hay độ liên quan tài liệu.
-
-Sửa lỗi dịch ngày 18/11/2026: MyMemory thực tế trả `I'm studying` cho `tôi bị đau bụng`. Đã bổ sung bảng thuật ngữ và chặn bản dịch mất thuật ngữ trước khi tìm; **35/35 unit/integration tests đạt**. Chi tiết và giới hạn: [báo cáo sửa lỗi](docs/sua_loi_dich_2026-11-18.md).
-
-Kết quả chi tiết: `backend/reports/nb_test_metrics.json`, `knn_metrics.json`, `verification.json`, confusion matrix và các CSV. Kết quả truy xuất theo nhãn đã chấm ở `backend/reports/retrieval_review/full_review_metrics.json`. `demo_queries.json` và các trace chi tiết được sinh tại máy, không đưa lên Git.
-
-## Chạy từ terminal
-
-Chế độ từ khóa và Naive Bayes chỉ dùng **Python standard library, Python 3.11+**. Ngữ nghĩa/hybrid cần cài thêm phụ thuộc như hướng dẫn bên dưới.
-
-```powershell
-# Tại thư mục chứa README, dùng Python đã cài
+```bash
+python -m pip install -r backend/requirements.txt
 python run_pipeline.py
 cd backend
 python -m server
 ```
 
-Chỉ tải lại dữ liệu nguồn khi muốn: `python run_pipeline.py --refresh`.
+Mở <http://127.0.0.1:8000>. Lần chuẩn bị đầu tải khoảng 1,04 GB dữ liệu; sau đó tìm kiếm tiếng Việt chạy offline. Dừng server bằng `Ctrl+C`.
 
-Repo chỉ lưu code, cấu hình và báo cáo. Dữ liệu, model `.pkl` và chỉ mục tìm kiếm được tạo lại bằng `run_pipeline.py` sau khi clone; các file sinh ra này không đưa lên Git.
+- Nhập tiếng Việt có dấu, ví dụ `chăm sóc trẻ sơ sinh`, `thực phẩm giàu vitamin`, `điều trị tăng huyết áp`.
+- NB gợi ý **chuyên mục nguồn**, không chẩn đoán bệnh. Chỉ lọc chuyên mục khi người dùng chọn.
+- Đọc nội dung hoặc tìm tài liệu tương tự; hệ thống loại chính đoạn vừa chọn khỏi kết quả tương tự.
+- Chọn **Trả lời RAG** để truy xuất tối đa 8 nguồn, tổng hợp câu trả lời và mở lại từng citation.
+- Không gọi MyMemory cho kho tiếng Việt. API nhận `lang=auto` hoặc `lang=vi`; `lang=en` trả lỗi rõ ràng.
+- Chưa có chuyển truy vấn không dấu thành có dấu; nên nhập có dấu.
 
-Chạy kiểm thử từ thư mục gốc:
+## Dữ liệu và cách chuyển đổi
 
-```powershell
-python -m unittest discover -s backend\tests -v
-```
+Theo dataset card, dữ liệu được lấy từ bài viết của Nhà thuốc Long Châu. Kho được ghim ở revision `5dedcb22d80295e6e645d10eff5cdc42e66a9487`; downloader kiểm tra SHA-256 của tệp gốc. Giấy phép **Apache-2.0 do người phát hành dataset khai báo**; lưu nguồn và revision để truy vết.
 
-## Cấu trúc code
+Nguồn có **463.422 dòng triplet**, không phải 463.422 bài viết độc lập:
 
-```text
-backend/
-  ml/             # TF-IDF, NB, KNN, huấn luyện và tạo chỉ mục
-  scripts/        # tải, chuẩn bị, audit và xác minh kết quả
-  tests/          # thuật toán, dữ liệu, service và HTTP
-  service.py      # kết nối NB với tìm kiếm
-  server.py       # API và phục vụ frontend
-  data/           # dữ liệu raw/processed, không đưa vào Git
-  artifacts/      # model NB và chỉ mục KNN
-  reports/        # số liệu, bảng và biểu đồ
-frontend/         # một trang HTML/CSS/JavaScript
-tools/            # tạo PDF, không phải dependency của web
-docs/             # kế hoạch, review và báo cáo hoàn thiện
-output/pdf/       # kế hoạch và kết quả dạng PDF
-```
+| Trường nguồn | Cách dùng |
+|---|---|
+| `positive` | Nội dung đoạn, lưu ở trường nội bộ `abstract` để giữ tương thích API |
+| `meta.title` | Tiêu đề bài gốc; nhiều đoạn có thể chung tiêu đề |
+| `meta.category` | Giữ nguyên ở `source_category`; lấy cấp đầu làm nhãn `category`, hợp nhất `nguoi-cao-tuoi` vào `nguoi_cao_tuoi` |
+| `meta.article_id` | Giữ ở `source_section_id`; không mặc định đây là mã toàn bài |
+| `anchor` | Giữ để tham khảo; không nối vào nội dung huấn luyện |
+| `negative` | Không lập chỉ mục vì không có metadata riêng đáng tin cậy |
 
-## API phục vụ demo
+Pipeline đọc toàn bộ nguồn rồi:
 
-- `GET /api/health`, `GET /api/meta`
-- `GET /api/search?q=...&k=5&category=...&lang=auto` (`category` tùy chọn, `k` từ 1 đến 20; `lang` là auto/vi/en)
-- `GET /api/documents/<id>`
-- `GET /api/similar?id=...&k=5`
+1. Chuẩn hóa Unicode NFC và khoảng trắng; giữ đoạn dài 80–20.000 ký tự.
+2. Loại các lần lặp của cùng `positive`. Loại đoạn trùng xuất hiện ở nhiều tiêu đề/nhãn và tiêu đề có nhãn cấp đầu xung đột.
+3. Nhóm theo dấu vân tay của **tiêu đề chuẩn hóa**, vì các phần cùng bài có thể mang `article_id` khác nhau. Đây là cách nhóm bảo thủ; nguồn không có URL bài riêng để xác nhận chính xác mọi nhóm.
+4. Chỉ giữ chuyên mục có ít nhất 20 nhóm bài. Chia các nhóm trong mỗi chuyên mục khoảng 70/15/15, seed 42.
+5. Lấy mẫu tối đa 1.000 đoạn/chuyên mục, theo hạn mức từng split (700/150/150). Chuyên mục nhỏ có thể ít hơn. Không lấy các dòng đầu tiên làm mẫu.
+6. Audit ID, nội dung và nhóm bài không trùng giữa các split.
 
-Quy mô đã chốt là demo môn học trên máy cá nhân. Kế hoạch ở `docs/ke_hoach_hoan_thien.md`, hướng dẫn trình bày ở `docs/kich_ban_demo.md`.
+Xem số liệu thực tế tại `backend/data/processed/summary.json`, manifest và `backend/reports/data_audit.json`. Có thể đổi quy mô bằng `python run_pipeline.py --max-per-category 2000`; dùng `--refresh` để tải lại đúng revision.
 
-## Tìm kiếm ngữ nghĩa và hybrid
+Nhãn là các chuyên mục biên tập của website, có thể chồng lấn về nội dung; không phải bộ nhãn bệnh chuẩn. File `manual_label_review.csv` dành cho rà soát; pipeline không tự coi nhãn đã được chuyên gia kiểm chứng.
 
-MedFind có ba chế độ: Từ khóa (TF-IDF + cosine), Ngữ nghĩa (MiniLM + cosine theo đoạn) và Hybrid (RRF, Top 20 mỗi nhánh, hằng số 60). Word embeddings biểu diễn từng từ/token. Sentence embeddings tổng hợp biểu diễn có ngữ cảnh của một đoạn, nên phù hợp để so khoảng cách giữa truy vấn và đoạn. Cả ba chế độ vẫn dùng cùng luồng Việt → Anh cho truy vấn tiếng Việt. Naïve Bayes phân loại theo chủ đề và chỉ lọc khi người dùng chọn nhóm.
+## Mô hình và đánh giá
 
-Bản tìm kiếm từ khóa dùng Python chuẩn. Để bật hai chế độ bổ sung trên máy hỗ trợ AVX2, cài phụ thuộc và xây chỉ mục:
+`SparseTextVectorizer` giữ ký tự Unicode tiếng Việt, chuyển về chữ thường và tách theo token chữ/số. Với tiếng Việt đây chủ yếu là token âm tiết; chưa dùng bộ phân đoạn từ chuyên dụng. Có unigram và bigram để thử nghiệm.
 
-```powershell
-# Từ thư mục gốc, dùng Python 3.11+ có pip.
+Naive Bayes thử 27 cấu hình:
+
+- Count unigram, TF-IDF unigram, TF-IDF unigram + bigram.
+- `min_df`: 2, 3, 5; `alpha`: 0.1, 0.5, 1.0.
+- Chọn theo Macro F1 trên validation; vocabulary/IDF chỉ học từ train ở bước này.
+- Fit lại cấu hình tốt nhất trên train + validation, rồi đánh giá test.
+
+KNN dùng cosine chính xác trên vector TF-IDF chuẩn hóa L2. Vocabulary/IDF học từ train + validation. Khi đánh giá, chỉ mục chỉ chứa train + validation và dùng các đoạn test làm truy vấn; sau đó kho demo được mở rộng bằng các đoạn test mà không fit lại IDF. Model và chỉ mục được nạp lúc khởi động, không fit mỗi lượt tìm.
+
+Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experiments.json`, `nb_test_metrics.json`, `knn_metrics.json`, `verification.json`. Tỷ lệ cùng nhãn top-k chỉ là proxy, không phải độ liên quan do chuyên gia chấm. Kết quả NB trên đoạn đầy đủ cũng không đại diện trực tiếp cho truy vấn ngắn của người dùng.
+
+**Các PDF, tài liệu trong `docs/`, bộ nhãn `full_judgments.csv`, báo cáo `retrieval_review/` và các báo cáo cũ chưa được sinh lại thuộc thí nghiệm tiếng Anh trước đây. Không dùng số liệu đó để đánh giá kho tiếng Việt.**
+
+## Kết quả chuyển dữ liệu ngày 02/12/2026
+
+Đã đọc đủ 463.422 triplet, thu được 223.289 đoạn sạch không xung đột; lấy mẫu **7.000 đoạn thuộc 7 chuyên mục**, mỗi chuyên mục 1.000 đoạn. Split: **4.900 train / 1.050 validation / 1.050 test**. Audit không phát hiện trùng nội dung hoặc nhóm bài giữa các split.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| NB cấu hình chọn | TF-IDF unigram + bigram, min_df=2, alpha=0.1 |
+| NB validation Macro F1 | 0,678907 |
+| NB test Accuracy | 0,659048 |
+| NB test Macro F1 | 0,656136 |
+| KNN tỷ lệ cùng nhãn trung bình top 5 | 0,535238 |
+| KNN top 1 cùng nhãn | 0,555238 |
+
+Các chuyên mục: Dinh dưỡng; Giới tính và sinh sản; Khỏe đẹp; Mẹ và bé; Người cao tuổi; Phòng bệnh và sống khỏe; Tin tức sức khỏe. Đây là bài toán khác dữ liệu tiếng Anh cũ nên không so trực tiếp hai mức Accuracy. Chuyên mục “Phòng bệnh và sống khỏe” còn khó phân biệt (test F1 khoảng 0,397); gợi ý NB chỉ hỗ trợ định hướng, không tự giới hạn kết quả.
+
+## Ngữ nghĩa và Hybrid (tùy chọn)
+
+Chế độ ngữ nghĩa dùng [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), phiên bản ONNX AVX2 được ghim revision và SHA-256. Mô hình dùng mean pooling, vector 384 chiều; giới hạn mỗi đầu vào 128 token. Hybrid gộp top 20 mỗi nhánh theo RRF, hằng số 60. Chỉ mục cũ khác corpus/model revision bị từ chối.
+
+```bash
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r backend/requirements-semantic.txt
 python run_pipeline.py --semantic
 cd backend
 python -m server
 ```
 
-Nếu đã có dữ liệu processed và chỉ mục từ khóa thì từ thư mục `backend` chỉ cần `python -m ml.build_semantic --download`. Lần tải đầu cần Internet. Build tải các tệp từ revision đã ghim và kiểm tra SHA-256. Demo tự hiện các chế độ đang có. Sau khi build dữ liệu hoặc chỉ mục, khởi động lại server. API cũ mặc định `mode=keyword`, hỗ trợ thêm `mode=semantic` và `mode=hybrid` cho cả `/api/search` và `/api/similar`. Kết quả dense có vị trí và nội dung đoạn, kết quả hybrid có `rrf_score` cùng thứ hạng trong từng nhánh.
+Nếu đã có dữ liệu processed, có thể chỉ chạy `python -m ml.build_semantic --download` từ `backend`. Khởi động lại server sau khi build. Không có phụ thuộc/model/chỉ mục ngữ nghĩa thì demo chỉ bật chế độ Từ khóa.
 
-### Tái chạy đánh giá
+## Luồng RAG
 
-Từ thư mục `backend`:
+`POST /api/answer` thực hiện lần lượt: chuẩn hóa câu hỏi tiếng Việt, truy xuất Hybrid (hoặc TF-IDF nếu chưa có chỉ mục ngữ nghĩa), tạo context có đánh số, sinh câu trả lời và kiểm tra citation. Mặc định hệ thống dùng bộ sinh trích xuất offline nên chạy được mà không cần khóa API hay Internet.
 
-```powershell
-python -m ml.train_nb
-python -m ml.diagnose_nb
+### Thêm dữ liệu riêng
+
+Mở **Thêm tài liệu riêng vào RAG** trên giao diện, chọn tệp rồi bấm **Thêm vào RAG**. Hệ thống hỗ trợ TXT, Markdown, CSV, JSON, JSONL và PDF tối đa 5 MB. CSV/JSON cần một trường nội dung tên `content`, `text`, `abstract`, `positive` hoặc `body`.
+
+Luồng ingest là: kiểm tra tệp → trích xuất văn bản → chia đoạn có overlap → gợi ý/chọn chuyên mục → lưu `backend/data/uploads/documents.jsonl` → tạo chỉ mục TF-IDF riêng → hợp nhất kết quả với kho gốc. Vì chỉ mục upload học vocabulary riêng, thuật ngữ chưa từng xuất hiện trong tập train vẫn truy xuất được. Không cần chạy lại `train_nb.py`; Naive Bayes chỉ hỗ trợ gợi ý chuyên mục.
+
+File gốc không được giữ lại. Dữ liệu văn bản đã trích xuất tồn tại qua lần restart và có thể xóa theo từng lượt upload trên giao diện. Khi MiniLM khả dụng, hệ thống cũng tạo embedding theo chunk cho dữ liệu upload ngay lúc ingest; Hybrid hợp nhất cả nhánh từ khóa và ngữ nghĩa của kho gốc lẫn kho mới.
+
+Có thể bật LLM Ollama cục bộ bằng biến môi trường; chế độ `auto` sẽ tự quay về trích xuất nếu Ollama không sẵn sàng hoặc trả citation không hợp lệ:
+
+```bash
+export MEDFIND_OLLAMA_MODEL=qwen2.5:3b
+# Tùy chọn, mặc định là http://127.0.0.1:11434
+export MEDFIND_OLLAMA_URL=http://127.0.0.1:11434
+cd backend
+python -m server
+```
+
+Backend chỉ cho LLM sử dụng context đã truy xuất và yêu cầu mỗi nhận định có citation dạng `[1]`. Câu trả lời vẫn chỉ mang tính tham khảo, không thay thế chẩn đoán hoặc tư vấn chuyên môn.
+
+Bộ truy vấn pilot tiếng Việt nằm ở `backend/data/evaluation/retrieval_queries_vi.json`. Sau khi build cả hai chỉ mục ngữ nghĩa:
+
+```bash
+cd backend
 python -m ml.evaluate_search
 ```
 
-Thí nghiệm dùng 10 truy vấn validation và 20 test trên cùng kho train + validation (3.993 abstract). `reports/retrieval_review/query_trace.jsonl` lưu thứ hạng và ID theo nhánh. `metrics.json` báo cáo chỉ số pilot theo quy tắc đồng xuất hiện cụm thuật ngữ. `review_pool.csv` gộp Top 10 theo mỗi truy vấn và ẩn tên hệ thống. Nhập điểm 0 (không liên quan), 1 (liên quan một phần), 2 (đáp ứng trực tiếp) và lý do vào bản sao CSV. Dùng `--judgments <file.csv>` để tính chỉ số đối với các truy vấn đã chấm đủ toàn bộ pool. Recall của bộ chấm dùng mẫu số là số abstract liên quan đã biết trong pool. Không dùng các chỉ số pilot để kết luận về độ chính xác lâm sàng.
+Kết quả được ghi vào `reports/retrieval_review_vi/`, không ghi đè thí nghiệm tiếng Anh. Đây là proxy theo đồng xuất hiện cụm từ, chưa có bộ chấm liên quan độc lập. Có thể chấm `review_pool.csv` rồi dùng `--judgments <file.csv>`; nhãn trỏ tới tài liệu không thuộc kho hiện hành bị từ chối.
 
-Đã chấm đủ **734/734 cặp** trên 30 truy vấn: 493 điểm 0, 150 điểm 1 và 91 điểm 2. Bộ nhãn ở `backend/data/evaluation/full_judgments.csv`; báo cáo tổng hợp và kết quả từng truy vấn ở `backend/reports/retrieval_review/`. Đây là một lượt chấm bởi Codex, chưa có chuyên gia hay người chấm độc lập thứ hai. Điểm 1 hoặc 2 được coi là liên quan khi tính chỉ số nhị phân.
+## Kiểm tra và API
 
-| Phương pháp | Test Precision@5 | Test MRR@10 | Test Recall@10 trong pool |
-|---|---:|---:|---:|
-| TF-IDF unigram | 0,390 | 0,559 | 0,612 |
-| TF-IDF thêm bigram | 0,350 | 0,529 | 0,523 |
-| TF-IDF tách gạch nối | 0,400 | 0,553 | 0,585 |
-| MiniLM toàn abstract | 0,380 | 0,689 | 0,578 |
-| MiniLM chia đoạn | 0,380 | 0,688 | 0,538 |
-| Hybrid RRF | 0,450 | 0,645 | 0,585 |
-
-Hybrid đạt Precision@5 cao nhất trong thí nghiệm này; MiniLM toàn abstract dẫn MRR@10 và TF-IDF unigram dẫn Recall@10 trong pool. Tái chạy với bộ nhãn có sẵn từ thư mục `backend` (xuất vào thư mục riêng để giữ báo cáo đã lưu):
-
-```powershell
-python -m ml.evaluate_search --judgments data/evaluation/full_judgments.csv --output reports/retrieval_review/rerun
+```bash
+cd backend
+python -m unittest discover -s tests -v
+python scripts/verify_project.py
 ```
 
-Các thử nghiệm tiền xử lý và chia đoạn mới ở mức cơ bản; chưa khảo sát nhiều kích thước đoạn/mức chồng lấn, chưa có word embeddings riêng như Word2Vec/FastText. RAG chưa được triển khai thành chức năng sinh câu trả lời.
+- `GET /api/health`, `GET /api/meta`
+- `GET /api/search?q=...&k=5&category=...&lang=vi&mode=keyword`
+- `GET /api/documents/<id>`
+- `GET /api/similar?id=...&k=5&mode=keyword`
+- `POST /api/answer` với JSON `{"q":"...","k":5,"mode":"hybrid","generator":"auto"}`
+- `GET /api/uploads`
+- `POST /api/uploads` với JSON `{"filename":"note.txt","content_base64":"...","category":""}`
+- `DELETE /api/uploads/<upload_id>`
 
-RAG ở mức nguyên lý dùng kết quả truy xuất làm ngữ cảnh cho mô hình sinh câu trả lời và trích nguồn. Demo MedFind xuất danh sách abstract và đoạn khớp để người đọc mở nguồn. Kết quả phục vụ tra cứu học thuật và không thay thế tư vấn hoặc chẩn đoán y khoa.
+`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. API trả `search_query` đã chuẩn hóa; trường `translation` và lựa chọn ngôn ngữ trên giao diện đã bỏ vì chỉ dùng tiếng Việt. `mode` gồm `keyword`, `semantic`, `hybrid` tùy các chỉ mục đã có. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
 
-Tham chiếu [model card MiniLM](https://huggingface.co/sentence-transformers/multi-qa-MiniLM-L6-cos-v1), [RRF](https://doi.org/10.1145/1571941.1572114) và [RAG](https://arxiv.org/abs/2005.11401).
+## Cấu trúc chính
+
+```text
+run_pipeline.py                       # pipeline mặc định tiếng Việt
+backend/scripts/download_vietnamese.py # tải nguồn đã ghim + kiểm tra checksum
+backend/scripts/prepare_vietnamese.py  # chuyển triplet, loại trùng, chia theo bài
+backend/scripts/audit_dataset.py       # kiểm tra nội dung và nhóm bài giữa các tập
+backend/ml/                           # vectorizer, NB, KNN, ngữ nghĩa, đánh giá
+backend/ml/rag.py                     # context, sinh câu trả lời và kiểm citation
+backend/ml/ingestion.py               # parse, chia đoạn và lưu dữ liệu upload
+backend/service.py                    # kết nối tìm kiếm, phân loại và RAG
+backend/server.py                     # HTTP API và frontend
+frontend/                             # giao diện tra cứu tiếng Việt
+```
+
+Pipeline chỉ phục vụ kho tiếng Việt. Mã tải/xử lý dữ liệu tiếng Anh, bộ dịch MyMemory và script PDF gắn số liệu cũ đã được loại bỏ. `ml/query.py` xử lý truy vấn trực tiếp; `verify_project.py` kiểm chứng các chế độ khả dụng sau khi build xong chỉ mục.

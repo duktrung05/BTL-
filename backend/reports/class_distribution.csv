@@ -1,6 +1,8 @@
 category,train,validation,test,total
-Cardiovascular diseases,700,150,150,1000
-Digestive system diseases,489,104,106,699
-General pathological conditions,700,150,150,1000
-Neoplasms,700,150,150,1000
-Nervous system diseases,700,150,150,1000
+dinh-duong,700,150,150,1000
+gioi_tinh,700,150,150,1000
+khoe_dep,700,150,150,1000
+me_va_be,700,150,150,1000
+nguoi_cao_tuoi,700,150,150,1000
+phong_benh_song_khoe,700,150,150,1000
+tin_tuc_suc_khoe,700,150,150,1000

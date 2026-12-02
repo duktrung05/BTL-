@@ -1,4 +1,4 @@
-# Pipeline hiện tại chỉ dùng Python standard library (Python 3.11+).
-# Implementation thuần Python giúp chạy được trong môi trường không có NumPy/
-# scikit-learn; quy trình và công thức tương ứng Count/TF-IDF + MultinomialNB.
+# Pipeline ML lõi dùng Python standard library. pypdf chỉ phục vụ trích xuất
+# lớp văn bản từ tài liệu PDF do người dùng upload vào RAG.
+pypdf>=5.0,<7
 

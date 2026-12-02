@@ -1,13 +1,21 @@
 {
-  "created_at_utc": "2026-11-24T14:05:02.982566+00:00",
+  "created_at_utc": "2026-12-02T06:53:21.302448+00:00",
+  "source": "mtue29/vietnamese-medical-dataset",
+  "native_vietnamese_queries": true,
   "status": "PASS",
-  "python": "3.11.9",
+  "python": "3.14.6",
   "manifest_hashes_match": true,
-  "documents": 4699,
-  "nb_test_predictions_rechecked": 706,
+  "documents": 7000,
+  "nb_test_predictions_rechecked": 1050,
   "nb_metrics_match": true,
-  "http_demo_queries": 10,
+  "search_modes": [
+    "keyword",
+    "semantic",
+    "hybrid"
+  ],
+  "http_demo_queries": 30,
   "filter_detail_similar_checks": true,
+  "rag_answer_and_citations_checked": true,
   "empty_and_oov_rejected": true,
   "manual_relevance_review": "Not performed by a human expert; demo queries are functional checks."
 }

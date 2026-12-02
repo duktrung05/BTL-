@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gc
+from html import escape
 import json
 import pickle
 from datetime import datetime, timezone
@@ -35,11 +36,13 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def write_confusion_matrix_svg(path: Path, matrix: list[list[int]], labels: list[str]) -> None:
     short = {
-        "Cardiovascular diseases": "Cardiovascular",
-        "Digestive system diseases": "Digestive",
-        "General pathological conditions": "General",
-        "Neoplasms": "Neoplasms",
-        "Nervous system diseases": "Nervous",
+        "phong_benh_song_khoe": "Phòng bệnh",
+        "dinh-duong": "Dinh dưỡng",
+        "me_va_be": "Mẹ và bé",
+        "khoe_dep": "Khỏe đẹp",
+        "gioi_tinh": "Giới tính",
+        "nguoi_cao_tuoi": "Người cao tuổi",
+        "tin_tuc_suc_khoe": "Tin sức khỏe",
     }
     size, left, top = 80, 210, 130
     width, height = left + size * len(labels) + 40, top + size * len(labels) + 90
@@ -53,10 +56,10 @@ def write_confusion_matrix_svg(path: Path, matrix: list[list[int]], labels: list
     ]
     for column, label in enumerate(labels):
         x = left + column * size + size / 2
-        parts.append(f'<text x="{x}" y="{top - 12}" text-anchor="end" font-size="12" transform="rotate(-35 {x} {top - 12})">{short[label]}</text>')
+        parts.append(f'<text x="{x}" y="{top - 12}" text-anchor="end" font-size="12" transform="rotate(-35 {x} {top - 12})">{escape(short.get(label, label))}</text>')
     for row, label in enumerate(labels):
         y = top + row * size + size / 2 + 5
-        parts.append(f'<text x="{left - 12}" y="{y}" text-anchor="end" font-size="12">{short[label]}</text>')
+        parts.append(f'<text x="{left - 12}" y="{y}" text-anchor="end" font-size="12">{escape(short.get(label, label))}</text>')
         for column, value in enumerate(matrix[row]):
             intensity = value / maximum
             blue = int(245 - 150 * intensity)
@@ -175,6 +178,9 @@ def main() -> None:
 
     metadata = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": combined_rows[0].get("source"),
+        "language": combined_rows[0].get("language", "en"),
+        "category_names": {row["category"]: row.get("category_name", row["category"]) for row in combined_rows},
         "implementation": "pure-python MultinomialNB (dependency-free reference implementation)",
         "selection_metric": "validation_macro_f1",
         "text_field": "abstract",
@@ -202,12 +208,12 @@ def main() -> None:
     )
     with (REPORT_DIR / "classification_report.csv").open("w", encoding="utf-8", newline="") as handle:
         fields = ["category", "precision", "recall", "f1", "support"]
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for label in labels:
             writer.writerow({"category": label, **test_metrics["per_class"][label]})
     with (REPORT_DIR / "confusion_matrix.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(["actual/predicted", *labels])
         for label, row in zip(labels, test_metrics["confusion_matrix"], strict=True):
             writer.writerow([label, *row])

@@ -3,487 +3,676 @@
   "errors": [],
   "duplicate_ids": false,
   "cross_split_content_leakage": 0,
+  "cross_split_source_group_leakage": 0,
   "class_counts": {
-    "Cardiovascular diseases": 1000,
-    "Digestive system diseases": 699,
-    "General pathological conditions": 1000,
-    "Neoplasms": 1000,
-    "Nervous system diseases": 1000
+    "dinh-duong": 1000,
+    "gioi_tinh": 1000,
+    "khoe_dep": 1000,
+    "me_va_be": 1000,
+    "nguoi_cao_tuoi": 1000,
+    "phong_benh_song_khoe": 1000,
+    "tin_tuc_suc_khoe": 1000
   },
   "split_counts": {
     "train": {
-      "Cardiovascular diseases": 700,
-      "Digestive system diseases": 489,
-      "General pathological conditions": 700,
-      "Neoplasms": 700,
-      "Nervous system diseases": 700
+      "dinh-duong": 700,
+      "gioi_tinh": 700,
+      "khoe_dep": 700,
+      "me_va_be": 700,
+      "nguoi_cao_tuoi": 700,
+      "phong_benh_song_khoe": 700,
+      "tin_tuc_suc_khoe": 700
     },
     "validation": {
-      "Cardiovascular diseases": 150,
-      "Digestive system diseases": 104,
-      "General pathological conditions": 150,
-      "Neoplasms": 150,
-      "Nervous system diseases": 150
+      "dinh-duong": 150,
+      "gioi_tinh": 150,
+      "khoe_dep": 150,
+      "me_va_be": 150,
+      "nguoi_cao_tuoi": 150,
+      "phong_benh_song_khoe": 150,
+      "tin_tuc_suc_khoe": 150
     },
     "test": {
-      "Cardiovascular diseases": 150,
-      "Digestive system diseases": 106,
-      "General pathological conditions": 150,
-      "Neoplasms": 150,
-      "Nervous system diseases": 150
+      "dinh-duong": 150,
+      "gioi_tinh": 150,
+      "khoe_dep": 150,
+      "me_va_be": 150,
+      "nguoi_cao_tuoi": 150,
+      "phong_benh_song_khoe": 150,
+      "tin_tuc_suc_khoe": 150
     }
   },
   "abstract_token_lengths": {
-    "Cardiovascular diseases": {
-      "min": 24,
-      "p25": 140.0,
-      "median": 189.5,
-      "mean": 185.51,
-      "p75": 232.25,
-      "max": 568
+    "dinh-duong": {
+      "min": 33,
+      "p25": 160.0,
+      "median": 182.0,
+      "mean": 168.14,
+      "p75": 191.0,
+      "max": 201
     },
-    "Digestive system diseases": {
-      "min": 41,
-      "p25": 120.0,
-      "median": 172.0,
-      "mean": 169.52,
-      "p75": 214.0,
-      "max": 367
+    "gioi_tinh": {
+      "min": 48,
+      "p25": 164.0,
+      "median": 183.0,
+      "mean": 171.6,
+      "p75": 192.0,
+      "max": 200
     },
-    "General pathological conditions": {
-      "min": 26,
-      "p25": 110.0,
-      "median": 155.0,
-      "mean": 160.1,
-      "p75": 204.25,
-      "max": 420
+    "khoe_dep": {
+      "min": 20,
+      "p25": 153.75,
+      "median": 182.0,
+      "mean": 165.75,
+      "p75": 192.0,
+      "max": 201
     },
-    "Neoplasms": {
-      "min": 25,
-      "p25": 115.75,
-      "median": 161.0,
-      "mean": 163.63,
-      "p75": 208.0,
-      "max": 390
+    "me_va_be": {
+      "min": 43,
+      "p25": 169.0,
+      "median": 184.0,
+      "mean": 173.11,
+      "p75": 191.0,
+      "max": 363
     },
-    "Nervous system diseases": {
-      "min": 31,
-      "p25": 110.0,
-      "median": 147.0,
-      "mean": 155.97,
-      "p75": 200.0,
-      "max": 535
+    "nguoi_cao_tuoi": {
+      "min": 39,
+      "p25": 161.0,
+      "median": 183.0,
+      "mean": 169.1,
+      "p75": 192.0,
+      "max": 220
+    },
+    "phong_benh_song_khoe": {
+      "min": 27,
+      "p25": 166.0,
+      "median": 183.0,
+      "mean": 171.12,
+      "p75": 193.0,
+      "max": 265
+    },
+    "tin_tuc_suc_khoe": {
+      "min": 17,
+      "p25": 137.0,
+      "median": 175.0,
+      "mean": 157.03,
+      "p75": 188.0,
+      "max": 217
     }
   },
   "top_terms_by_category": {
-    "Cardiovascular diseases": [
+    "dinh-duong": [
       {
-        "term": "than",
-        "count": 1525
+        "term": "th\u1ec3",
+        "count": 2187
       },
       {
-        "term": "less",
-        "count": 973
+        "term": "ch\u1ea5t",
+        "count": 1672
       },
       {
-        "term": "coronary",
-        "count": 944
+        "term": "kh\u00f4ng",
+        "count": 1453
       },
       {
-        "term": "blood",
+        "term": "nhi\u1ec1u",
+        "count": 1200
+      },
+      {
+        "term": "lo\u1ea1i",
+        "count": 1096
+      },
+      {
+        "term": "l\u01b0\u1ee3ng",
+        "count": 1096
+      },
+      {
+        "term": "d\u1ee5ng",
+        "count": 1069
+      },
+      {
+        "term": "gi\u00fap",
+        "count": 1042
+      },
+      {
+        "term": "nh\u01b0",
+        "count": 907
+      },
+      {
+        "term": "n\u01b0\u1edbc",
+        "count": 894
+      },
+      {
+        "term": "gi\u1ea3m",
+        "count": 893
+      },
+      {
+        "term": "ng\u01b0\u1eddi",
         "count": 863
       },
       {
-        "term": "after",
-        "count": 861
+        "term": "th\u1ef1c",
+        "count": 847
       },
       {
-        "term": "pressure",
-        "count": 838
+        "term": "d\u01b0\u1ee1ng",
+        "count": 780
       },
       {
-        "term": "ventricular",
-        "count": 760
+        "term": "l\u00e0m",
+        "count": 753
       },
       {
-        "term": "disease",
-        "count": 684
+        "term": "ch\u1ebf",
+        "count": 740
       },
       {
-        "term": "heart",
-        "count": 668
+        "term": "t\u0103ng",
+        "count": 718
       },
       {
-        "term": "during",
-        "count": 645
+        "term": "\u0111\u01b0\u1eddng",
+        "count": 710
       },
       {
-        "term": "left",
-        "count": 636
+        "term": "ph\u1ea9m",
+        "count": 702
       },
       {
-        "term": "myocardial",
-        "count": 613
-      },
-      {
-        "term": "group",
-        "count": 605
-      },
-      {
-        "term": "artery",
-        "count": 604
-      },
-      {
-        "term": "hypertension",
-        "count": 574
-      },
-      {
-        "term": "treatment",
-        "count": 423
-      },
-      {
-        "term": "flow",
-        "count": 411
-      },
-      {
-        "term": "increased",
-        "count": 406
-      },
-      {
-        "term": "cardiac",
-        "count": 395
-      },
-      {
-        "term": "mean",
-        "count": 395
+        "term": "s\u1ee9c",
+        "count": 694
       }
     ],
-    "Digestive system diseases": [
+    "gioi_tinh": [
       {
-        "term": "than",
-        "count": 741
+        "term": "th\u1ec3",
+        "count": 2255
       },
       {
-        "term": "disease",
-        "count": 668
+        "term": "kh\u00f4ng",
+        "count": 1723
       },
       {
-        "term": "less",
-        "count": 459
+        "term": "thai",
+        "count": 1453
       },
       {
-        "term": "after",
-        "count": 435
+        "term": "sinh",
+        "count": 1277
       },
       {
-        "term": "treatment",
-        "count": 340
+        "term": "tinh",
+        "count": 1202
       },
       {
-        "term": "liver",
-        "count": 329
+        "term": "t\u00ecnh",
+        "count": 1175
       },
       {
-        "term": "group",
-        "count": 270
+        "term": "b\u1ec7nh",
+        "count": 1085
       },
       {
-        "term": "may",
-        "count": 270
+        "term": "quan",
+        "count": 1002
       },
       {
-        "term": "two",
-        "count": 256
+        "term": "th\u01b0\u1eddng",
+        "count": 978
       },
       {
-        "term": "significantly",
-        "count": 244
+        "term": "nh\u01b0",
+        "count": 897
       },
       {
-        "term": "gastric",
-        "count": 237
+        "term": "d\u1ee5ng",
+        "count": 876
       },
       {
-        "term": "all",
-        "count": 231
+        "term": "hi\u1ec7n",
+        "count": 858
       },
       {
-        "term": "normal",
-        "count": 231
+        "term": "ho\u1eb7c",
+        "count": 855
       },
       {
-        "term": "one",
-        "count": 230
+        "term": "ph\u1ee5",
+        "count": 831
       },
       {
-        "term": "more",
-        "count": 219
+        "term": "kinh",
+        "count": 817
       },
       {
-        "term": "during",
-        "count": 210
-      },
-      {
-        "term": "bowel",
-        "count": 210
-      },
-      {
-        "term": "compared",
-        "count": 204
-      },
-      {
-        "term": "esophageal",
-        "count": 196
-      },
-      {
-        "term": "who",
-        "count": 195
-      }
-    ],
-    "General pathological conditions": [
-      {
-        "term": "than",
-        "count": 729
-      },
-      {
-        "term": "after",
-        "count": 601
-      },
-      {
-        "term": "less",
-        "count": 414
-      },
-      {
-        "term": "group",
-        "count": 390
-      },
-      {
-        "term": "treatment",
-        "count": 385
-      },
-      {
-        "term": "during",
-        "count": 383
-      },
-      {
-        "term": "two",
-        "count": 330
-      },
-      {
-        "term": "may",
-        "count": 329
-      },
-      {
-        "term": "all",
-        "count": 313
-      },
-      {
-        "term": "one",
-        "count": 312
-      },
-      {
-        "term": "cases",
-        "count": 309
-      },
-      {
-        "term": "disease",
-        "count": 302
-      },
-      {
-        "term": "blood",
-        "count": 288
-      },
-      {
-        "term": "who",
-        "count": 284
-      },
-      {
-        "term": "acute",
-        "count": 279
-      },
-      {
-        "term": "patient",
-        "count": 273
-      },
-      {
-        "term": "been",
-        "count": 265
-      },
-      {
-        "term": "children",
-        "count": 265
-      },
-      {
-        "term": "years",
-        "count": 265
-      },
-      {
-        "term": "clinical",
-        "count": 258
-      }
-    ],
-    "Neoplasms": [
-      {
-        "term": "cancer",
-        "count": 912
-      },
-      {
-        "term": "tumor",
+        "term": "nhi\u1ec1u",
         "count": 791
       },
       {
-        "term": "cell",
-        "count": 711
+        "term": "cung",
+        "count": 778
       },
       {
-        "term": "cells",
-        "count": 709
+        "term": "ng\u01b0\u1eddi",
+        "count": 759
       },
       {
-        "term": "than",
-        "count": 703
+        "term": "d\u1ee5c",
+        "count": 753
       },
       {
-        "term": "carcinoma",
-        "count": 671
-      },
-      {
-        "term": "tumors",
-        "count": 551
-      },
-      {
-        "term": "cases",
-        "count": 456
-      },
-      {
-        "term": "treatment",
-        "count": 455
-      },
-      {
-        "term": "after",
-        "count": 416
-      },
-      {
-        "term": "all",
-        "count": 410
-      },
-      {
-        "term": "survival",
-        "count": 406
-      },
-      {
-        "term": "disease",
-        "count": 385
-      },
-      {
-        "term": "human",
-        "count": 366
-      },
-      {
-        "term": "breast",
-        "count": 362
-      },
-      {
-        "term": "less",
-        "count": 340
-      },
-      {
-        "term": "one",
-        "count": 339
-      },
-      {
-        "term": "therapy",
-        "count": 333
-      },
-      {
-        "term": "may",
-        "count": 332
-      },
-      {
-        "term": "clinical",
-        "count": 330
+        "term": "sau",
+        "count": 740
       }
     ],
-    "Nervous system diseases": [
+    "khoe_dep": [
       {
-        "term": "than",
-        "count": 613
+        "term": "th\u1ec3",
+        "count": 1760
       },
       {
-        "term": "after",
-        "count": 494
+        "term": "kh\u00f4ng",
+        "count": 1384
       },
       {
-        "term": "disease",
-        "count": 404
+        "term": "d\u1ee5ng",
+        "count": 1320
       },
       {
-        "term": "may",
-        "count": 402
+        "term": "gi\u00fap",
+        "count": 973
       },
       {
-        "term": "brain",
-        "count": 399
+        "term": "l\u00e0m",
+        "count": 960
       },
       {
-        "term": "treatment",
-        "count": 383
+        "term": "nhi\u1ec1u",
+        "count": 878
       },
       {
-        "term": "during",
-        "count": 369
+        "term": "m\u1eb7t",
+        "count": 796
       },
       {
-        "term": "clinical",
-        "count": 340
+        "term": "nh\u01b0",
+        "count": 794
       },
       {
-        "term": "group",
-        "count": 326
+        "term": "ph\u1ea9m",
+        "count": 771
       },
       {
-        "term": "cerebral",
-        "count": 322
+        "term": "ch\u1ea5t",
+        "count": 769
       },
       {
-        "term": "pain",
-        "count": 318
+        "term": "lo\u1ea1i",
+        "count": 729
       },
       {
-        "term": "all",
-        "count": 295
+        "term": "sau",
+        "count": 710
       },
       {
-        "term": "more",
-        "count": 284
+        "term": "s\u1ea3n",
+        "count": 693
       },
       {
-        "term": "less",
-        "count": 272
+        "term": "h\u01a1n",
+        "count": 691
       },
       {
-        "term": "patient",
-        "count": 270
+        "term": "h\u1ee3p",
+        "count": 684
       },
       {
-        "term": "subjects",
-        "count": 261
+        "term": "t\u00f3c",
+        "count": 662
       },
       {
-        "term": "normal",
-        "count": 258
+        "term": "hi\u1ec7n",
+        "count": 641
       },
       {
-        "term": "both",
-        "count": 249
+        "term": "hi\u1ec7u",
+        "count": 634
       },
       {
-        "term": "syndrome",
-        "count": 246
+        "term": "ng\u01b0\u1eddi",
+        "count": 633
       },
       {
-        "term": "two",
-        "count": 243
+        "term": "qu\u1ea3",
+        "count": 607
+      }
+    ],
+    "me_va_be": [
+      {
+        "term": "tr\u1ebb",
+        "count": 2501
+      },
+      {
+        "term": "th\u1ec3",
+        "count": 2198
+      },
+      {
+        "term": "thai",
+        "count": 1702
+      },
+      {
+        "term": "kh\u00f4ng",
+        "count": 1515
+      },
+      {
+        "term": "sinh",
+        "count": 1052
+      },
+      {
+        "term": "th\u01b0\u1eddng",
+        "count": 942
+      },
+      {
+        "term": "nh\u01b0",
+        "count": 869
+      },
+      {
+        "term": "ho\u1eb7c",
+        "count": 838
+      },
+      {
+        "term": "c\u1ea7n",
+        "count": 816
+      },
+      {
+        "term": "sau",
+        "count": 796
+      },
+      {
+        "term": "gi\u00fap",
+        "count": 779
+      },
+      {
+        "term": "nhi\u1ec1u",
+        "count": 776
+      },
+      {
+        "term": "hi\u1ec7n",
+        "count": 733
+      },
+      {
+        "term": "s\u1eefa",
+        "count": 724
+      },
+      {
+        "term": "b\u1ec7nh",
+        "count": 717
+      },
+      {
+        "term": "d\u1ee5ng",
+        "count": 702
+      },
+      {
+        "term": "ph\u00e1t",
+        "count": 683
+      },
+      {
+        "term": "ch\u1ea5t",
+        "count": 653
+      },
+      {
+        "term": "vi\u1ec7c",
+        "count": 634
+      },
+      {
+        "term": "h\u01a1n",
+        "count": 631
+      }
+    ],
+    "nguoi_cao_tuoi": [
+      {
+        "term": "b\u1ec7nh",
+        "count": 2378
+      },
+      {
+        "term": "th\u1ec3",
+        "count": 2284
+      },
+      {
+        "term": "ng\u01b0\u1eddi",
+        "count": 2172
+      },
+      {
+        "term": "kh\u00f4ng",
+        "count": 1232
+      },
+      {
+        "term": "nh\u01b0",
+        "count": 929
+      },
+      {
+        "term": "tu\u1ed5i",
+        "count": 886
+      },
+      {
+        "term": "\u0111i\u1ec1u",
+        "count": 854
+      },
+      {
+        "term": "d\u1ee5ng",
+        "count": 815
+      },
+      {
+        "term": "cao",
+        "count": 803
+      },
+      {
+        "term": "gi\u1ea3m",
+        "count": 791
+      },
+      {
+        "term": "ho\u1eb7c",
+        "count": 774
+      },
+      {
+        "term": "th\u01b0\u1eddng",
+        "count": 769
+      },
+      {
+        "term": "nh\u00e2n",
+        "count": 761
+      },
+      {
+        "term": "nhi\u1ec1u",
+        "count": 755
+      },
+      {
+        "term": "tr\u1ecb",
+        "count": 723
+      },
+      {
+        "term": "\u0111\u1ed9ng",
+        "count": 716
+      },
+      {
+        "term": "x\u01b0\u01a1ng",
+        "count": 715
+      },
+      {
+        "term": "ch\u1ee9ng",
+        "count": 714
+      },
+      {
+        "term": "ch\u1ea5t",
+        "count": 700
+      },
+      {
+        "term": "hi\u1ec7n",
+        "count": 684
+      }
+    ],
+    "phong_benh_song_khoe": [
+      {
+        "term": "th\u1ec3",
+        "count": 2321
+      },
+      {
+        "term": "b\u1ec7nh",
+        "count": 2061
+      },
+      {
+        "term": "kh\u00f4ng",
+        "count": 1356
+      },
+      {
+        "term": "ng\u01b0\u1eddi",
+        "count": 1181
+      },
+      {
+        "term": "th\u01b0\u1eddng",
+        "count": 939
+      },
+      {
+        "term": "d\u1ee5ng",
+        "count": 917
+      },
+      {
+        "term": "nh\u01b0",
+        "count": 903
+      },
+      {
+        "term": "ho\u1eb7c",
+        "count": 900
+      },
+      {
+        "term": "\u0111i\u1ec1u",
+        "count": 828
+      },
+      {
+        "term": "nhi\u1ec1u",
+        "count": 817
+      },
+      {
+        "term": "hi\u1ec7n",
+        "count": 806
+      },
+      {
+        "term": "g\u00e2y",
+        "count": 777
+      },
+      {
+        "term": "ch\u1ee9ng",
+        "count": 756
+      },
+      {
+        "term": "tr\u1ecb",
+        "count": 753
+      },
+      {
+        "term": "thu\u1ed1c",
+        "count": 707
+      },
+      {
+        "term": "nh\u00e2n",
+        "count": 667
+      },
+      {
+        "term": "sau",
+        "count": 665
+      },
+      {
+        "term": "m\u00e1u",
+        "count": 630
+      },
+      {
+        "term": "gi\u1ea3m",
+        "count": 624
+      },
+      {
+        "term": "h\u1ee3p",
+        "count": 610
+      }
+    ],
+    "tin_tuc_suc_khoe": [
+      {
+        "term": "b\u1ec7nh",
+        "count": 3849
+      },
+      {
+        "term": "th\u1ec3",
+        "count": 1447
+      },
+      {
+        "term": "kh\u00e1m",
+        "count": 1412
+      },
+      {
+        "term": "vi\u1ec7n",
+        "count": 1372
+      },
+      {
+        "term": "khoa",
+        "count": 1334
+      },
+      {
+        "term": "ng\u01b0\u1eddi",
+        "count": 1288
+      },
+      {
+        "term": "kh\u00f4ng",
+        "count": 924
+      },
+      {
+        "term": "hi\u1ec7n",
+        "count": 888
+      },
+      {
+        "term": "nh\u00e2n",
+        "count": 874
+      },
+      {
+        "term": "d\u1ecbch",
+        "count": 813
+      },
+      {
+        "term": "t\u1ea1i",
+        "count": 786
+      },
+      {
+        "term": "\u0111i\u1ec1u",
+        "count": 729
+      },
+      {
+        "term": "nh\u01b0",
+        "count": 705
+      },
+      {
+        "term": "theo",
+        "count": 642
+      },
+      {
+        "term": "tr\u1ecb",
+        "count": 611
+      },
+      {
+        "term": "nhi\u1ec5m",
+        "count": 610
+      },
+      {
+        "term": "sau",
+        "count": 595
+      },
+      {
+        "term": "virus",
+        "count": 590
+      },
+      {
+        "term": "ho\u1eb7c",
+        "count": 579
+      },
+      {
+        "term": "ph\u00f2ng",
+        "count": 567
       }
     ]
   },

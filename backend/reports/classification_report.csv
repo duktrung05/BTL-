@@ -1,6 +1,8 @@
 category,precision,recall,f1,support
-Cardiovascular diseases,0.813665,0.873333,0.842444,150
-Digestive system diseases,0.910891,0.867925,0.888889,106
-General pathological conditions,0.601562,0.513333,0.553957,150
-Neoplasms,0.830189,0.88,0.854369,150
-Nervous system diseases,0.745223,0.78,0.762215,150
+dinh-duong,0.565217,0.866667,0.684211,150
+gioi_tinh,0.736486,0.726667,0.731544,150
+khoe_dep,0.80292,0.733333,0.766551,150
+me_va_be,0.709091,0.52,0.6,150
+nguoi_cao_tuoi,0.582781,0.586667,0.584718,150
+phong_benh_song_khoe,0.424242,0.373333,0.397163,150
+tin_tuc_suc_khoe,0.852113,0.806667,0.828767,150

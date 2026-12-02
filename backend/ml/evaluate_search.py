@@ -17,8 +17,8 @@ from service import RRF_DEPTH, fuse
 
 
 BACKEND = Path(__file__).resolve().parents[1]
-QUERIES = BACKEND / "data" / "evaluation" / "retrieval_queries.json"
-OUTPUT = BACKEND / "reports" / "retrieval_review"
+QUERIES = BACKEND / "data" / "evaluation" / "retrieval_queries_vi.json"
+OUTPUT = BACKEND / "reports" / "retrieval_review_vi"
 METHODS = ("keyword", "keyword_bigram", "keyword_split_hyphens", "semantic_full", "semantic_chunks", "hybrid")
 
 
@@ -79,7 +79,7 @@ def load_judgments(path):
 def evaluate(queries, sparse, dense, reference, judgments):
     reference_ids = set(reference)
     trace, review_rows, judged_runs = [], [], []
-    dense["full"].encoder.encode(["retrieval warmup"])
+    dense["full"].encoder.encode(["tìm tài liệu sức khỏe"])
     for query in queries:
         text = query["query"]
         relevant = judge_by_patterns(query, reference)
@@ -148,6 +148,9 @@ def main():
     documents = {row["id"]: row for row in reference}
     queries = json.loads(QUERIES.read_text(encoding="utf-8-sig"))
     judgments = load_judgments(args.judgments)
+    unknown = {doc_id for _, doc_id in judgments} - documents.keys()
+    if unknown:
+        parser.error("Judgments belong to another corpus or split; create a Vietnamese review pool first.")
     sparse = {
         "keyword": SearchIndex.build(reference, reference),
         "keyword_bigram": SearchIndex.build(reference, reference, ngram_range=(1, 2)),
@@ -165,6 +168,7 @@ def main():
     test_scores = aggregate(trace, "test")
     report = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": reference[0].get("source"),
         "query_spec_sha256": sha256_file(QUERIES),
         "reference_documents": len(reference),
         "reference_sha256": corpus_signature(reference),

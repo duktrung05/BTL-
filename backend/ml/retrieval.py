@@ -7,15 +7,6 @@ from math import sqrt
 from ml.simple_ml import SparseTextVectorizer
 
 
-CATEGORY_NAMES = {
-    "Cardiovascular diseases": "Tim mạch",
-    "Digestive system diseases": "Hệ tiêu hóa",
-    "General pathological conditions": "Bệnh lý chung",
-    "Neoplasms": "Khối u",
-    "Nervous system diseases": "Hệ thần kinh",
-}
-
-
 def normalize(vector):
     norm = sqrt(sum(value * value for value in vector.values()))
     return {feature: value / norm for feature, value in vector.items()} if norm else {}
@@ -23,15 +14,15 @@ def normalize(vector):
 
 def predict_category(bundle, text):
     if not isinstance(text, str) or not text.strip():
-        raise ValueError("Hãy nhập truy vấn hoặc abstract tiếng Anh.")
+        raise ValueError("Hãy nhập truy vấn hoặc nội dung tài liệu.")
     vectors = bundle["vectorizer"].transform([text])
     if not vectors[0]:
-        raise ValueError("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa bằng tiếng Anh.")
+        raise ValueError("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa phù hợp với ngôn ngữ của kho tài liệu.")
     probabilities = bundle["classifier"].predict_proba(vectors)[0]
     category = max(probabilities, key=probabilities.get)
     return {
         "category": category,
-        "category_vi": CATEGORY_NAMES.get(category, category),
+        "category_vi": bundle.get("metadata", {}).get("category_names", {}).get(category, category),
         "probability": probabilities[category],
         "probabilities": probabilities,
     }
@@ -49,6 +40,7 @@ class SearchIndex:
         self.documents = {row["id"]: row for row in documents}
         if len(self.documents) != len(documents):
             raise ValueError("Document IDs must be unique")
+        self.category_names = {row["category"]: row.get("category_name", row["category"]) for row in documents}
         self.postings = defaultdict(list)
         vectors = vectorizer.transform(row["abstract"] for row in documents)
         for row, vector in zip(documents, vectors, strict=True):
@@ -64,21 +56,21 @@ class SearchIndex:
         return cls(vectorizer, documents)
 
     @staticmethod
-    def validate(text, k, category):
+    def validate(text, k, category, categories):
         if not isinstance(text, str) or not text.strip():
-            raise ValueError("Hãy nhập truy vấn hoặc abstract tiếng Anh.")
+            raise ValueError("Hãy nhập truy vấn hoặc nội dung tài liệu.")
         if len(text) > 20_000:
             raise ValueError("Truy vấn tối đa 20.000 ký tự.")
         if type(k) is not int or not 1 <= k <= 20:
             raise ValueError("Số kết quả phải từ 1 đến 20.")
-        if category and category not in CATEGORY_NAMES:
-            raise ValueError("Nhóm bệnh không hợp lệ.")
+        if category and category not in categories:
+            raise ValueError("Chuyên mục không hợp lệ.")
 
     def search(self, text, k=5, category=None, exclude_id=None):
-        self.validate(text, k, category)
+        self.validate(text, k, category, self.category_names)
         query = normalize(self.vectorizer.transform([text])[0])
         if not query:
-            raise NoKnownTerms("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa bằng tiếng Anh.")
+            raise NoKnownTerms("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa phù hợp với ngôn ngữ của kho tài liệu.")
         scores = defaultdict(float)
         for feature, weight in query.items():
             for doc_id, document_weight in self.postings.get(feature, ()):
@@ -97,7 +89,9 @@ class SearchIndex:
             "title": row["title"],
             "title_is_derived": row.get("title_is_derived", True),
             "category": row["category"],
-            "category_vi": CATEGORY_NAMES.get(row["category"], row["category"]),
+            "category_vi": self.category_names[row["category"]],
             "preview": row["abstract"][:420],
             "similarity": round(similarity, 6),
+            "origin": row.get("origin", "dataset"),
+            "source": row.get("source"),
         }

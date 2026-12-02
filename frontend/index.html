@@ -3,74 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tìm abstract y khoa theo từ khóa, ngữ nghĩa hoặc hybrid.">
+  <meta name="description" content="Tìm kiến thức y khoa tiếng Việt theo từ khóa, ngữ nghĩa hoặc hybrid.">
   <title>MedFind · Tìm tài liệu y khoa</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <style>
-    .translation-notice{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
+    .search-notice{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
     .search-controls{flex-wrap:wrap}
-    .search-controls .language-field{flex:1 1 135px}
     .search-controls .mode-field{flex:1 1 155px}
     .search-controls .count-field{flex:0 1 125px}
     .use-notice{font-size:12px;line-height:1.6;color:var(--body);margin:14px 0 0}
     .matched-passage{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--line);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
-    .translation-info{border:1px solid var(--line);background:#fff;border-radius:10px;padding:16px 19px;margin-bottom:12px;font-size:12px;overflow-wrap:anywhere}
-    .translation-info p{font-size:14px;line-height:1.7;margin:8px 0}
-    .translation-info small{display:block;color:var(--muted);line-height:1.7;margin-bottom:6px}
-    @media(max-width:680px){.search-controls .language-field{flex:1 1 100%}}
+    .rag-panel{margin:24px 0 4px;padding:24px;border:1px solid #bfcfb7;border-radius:14px;background:#f0f5eb}
+    .rag-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .rag-answer{white-space:pre-wrap;font-size:14px;line-height:1.85;color:var(--body);margin:14px 0}
+    .rag-meta,.rag-disclaimer{font-size:10px;line-height:1.7;color:var(--muted)}
+    .rag-sources{display:grid;gap:8px;margin-top:14px}
+    .rag-source{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:white;padding:10px 12px;color:var(--ink);font-size:11px;line-height:1.5}
+    .upload-panel{background:#eef3ea;border:1px solid #cfdbc8;border-radius:14px;margin:0 0 18px;padding:20px 22px}
+    .upload-heading{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:600}
+    .upload-intro{margin:0 0 16px;color:var(--body);font-size:12px;line-height:1.6}
+    .upload-grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr) auto;gap:12px;align-items:end}
+    .upload-grid input[type=file]{width:100%;min-height:41px;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;font-size:11px}
+    .upload-help,.upload-status{font-size:10px;line-height:1.7;color:var(--muted)}
+    .upload-list{display:grid;gap:7px;margin-top:12px}
+    .upload-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;background:white;border:1px solid var(--line);border-radius:8px;font-size:10px}
+    .upload-item button{border:0;background:none;color:#9a3f2d;text-decoration:underline;font-size:10px}
+    .upload-badge{margin-left:7px;background:#dcead4;color:#356037;border-radius:4px;padding:3px 6px;font-size:9px}
+    @media(max-width:680px){.upload-grid{grid-template-columns:1fr}.upload-grid .primary{width:100%}}
   </style>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="site-header wrap">
-    <a class="brand" href="/" aria-label="MedFind, trang chủ"><span class="brand-mark" aria-hidden="true">m<span>+</span></span>MedFind<span class="brand-note">Medical abstracts</span></a>
-    <span class="course-label">Tra cứu học thuật</span>
+    <a class="brand" href="/" aria-label="MedFind, trang chủ"><span class="brand-mark" aria-hidden="true">m<span>+</span></span>MedFind<span class="brand-note">Y khoa tiếng Việt</span></a>
+    <span class="course-label">Tra cứu sức khỏe</span>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
       <div class="eyebrow"><span class="status-dot"></span> KHÁM PHÁ TÀI LIỆU Y KHOA</div>
       <h1 id="page-title">Từ điều bạn tìm,<br>đến tài liệu <em>liên quan.</em></h1>
-      <p class="intro">Mô tả chủ đề bằng tiếng Việt hoặc tiếng Anh. Nhận gợi ý nhóm bệnh và khám phá những abstract gần với nội dung bạn quan tâm.</p>
-      <div class="collection"><strong id="doc-count">Đang kết nối…</strong><span>abstract tiếng Anh</span><span class="separator">/</span><span>5 nhóm bệnh</span></div>
+      <p class="intro">Thêm tài liệu tiếng Việt của bạn hoặc dùng kho có sẵn, sau đó đặt câu hỏi và nhận câu trả lời có nguồn đối chiếu.</p>
+      <div class="collection"><strong id="doc-count">Đang kết nối…</strong><span>đoạn kiến thức tiếng Việt</span><span class="separator">/</span><span id="category-count">Đang tải chuyên mục…</span></div>
+    </section>
+    <section class="upload-panel" id="upload-panel" aria-labelledby="upload-heading">
+      <h2 class="upload-heading" id="upload-heading">Tải tài liệu của bạn lên <span id="upload-count" class="upload-badge">0 đoạn</span></h2>
+      <p class="upload-intro">Chọn file, thêm vào kho RAG rồi đặt câu hỏi bên dưới.</p>
+      <div class="upload-body">
+        <div class="upload-grid">
+          <div class="filter-field"><label for="upload-file">Chọn tài liệu ngoài</label><input id="upload-file" type="file" accept=".txt,.md,.csv,.json,.jsonl,.pdf,text/plain,text/csv,application/json,application/pdf"></div>
+          <div class="filter-field"><label for="upload-category">Chuyên mục</label><select id="upload-category"><option value="">Tự động gợi ý</option></select></div>
+          <button class="primary" id="upload-button" type="button">Thêm vào RAG <span aria-hidden="true">＋</span></button>
+        </div>
+        <p class="upload-help">Hỗ trợ TXT, Markdown, CSV, JSON, JSONL và PDF tối đa 5 MB. CSV/JSON dùng trường <code>content</code>, <code>text</code>, <code>abstract</code>, <code>positive</code> hoặc <code>body</code>. File gốc không được lưu; hệ thống chỉ lưu phần văn bản đã trích xuất.</p>
+        <p id="upload-status" class="upload-status" role="status" aria-live="polite"></p>
+        <div id="upload-list" class="upload-list"></div>
+      </div>
     </section>
     <section class="search-panel" aria-label="Tìm kiếm tài liệu">
       <form id="search-form">
         <label for="query">Bạn đang quan tâm đến chủ đề nào?</label>
         <textarea id="query" name="query" rows="2" maxlength="20000" required placeholder="Ví dụ: điều trị tăng huyết áp"></textarea>
-        <p class="translation-notice">Một số câu triệu chứng ngắn dùng bảng thuật ngữ tại máy; các truy vấn tiếng Việt khác được gửi đến MyMemory để dịch (cần Internet). Abstract kết quả giữ nguyên tiếng Anh.</p>
+        <p class="search-notice">Tìm trực tiếp trong kho tiếng Việt, không gửi truy vấn tới dịch vụ dịch. Nên nhập có dấu để tìm chính xác hơn.</p>
         <div class="search-controls">
-          <div class="filter-field language-field"><label for="input-language">Ngôn ngữ nhập</label><select id="input-language"><option value="auto">Tự nhận diện</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div>
-          <div class="filter-field"><label for="category">Nhóm bệnh</label><select id="category"><option value="">Tất cả nhóm bệnh</option></select></div>
+          <div class="filter-field"><label for="category">Chuyên mục</label><select id="category"><option value="">Tất cả chuyên mục</option></select></div>
           <div class="filter-field mode-field"><label for="search-mode">Cách tìm</label><select id="search-mode"><option value="keyword">Từ khóa</option><option value="semantic" disabled>Ngữ nghĩa</option><option value="hybrid" disabled>Hybrid</option></select></div>
           <div class="filter-field count-field"><label for="limit">Số kết quả</label><select id="limit"><option value="5">5 kết quả</option><option value="10">10 kết quả</option><option value="20">20 kết quả</option></select></div>
           <button class="primary" id="search-button" type="submit">Tìm tài liệu <span aria-hidden="true">↗</span></button>
+          <button class="primary" id="rag-button" type="button">Trả lời RAG <span aria-hidden="true">✦</span></button>
         </div>
       </form>
       <div class="examples"><span>Thử một chủ đề</span><button type="button" data-query="điều trị tăng huyết áp">Tim mạch</button><button type="button" data-query="điều trị loét dạ dày">Tiêu hóa</button><button type="button" data-query="ung thư vú và hóa trị">Ung thư</button><button type="button" data-query="động kinh và co giật">Thần kinh</button></div>
     </section>
-    <p class="use-notice">MedFind hỗ trợ tra cứu tài liệu học thuật. Kết quả tìm kiếm không thay thế tư vấn hoặc chẩn đoán y khoa.</p>
+    <p class="use-notice">MedFind hỗ trợ tra cứu kiến thức sức khỏe. Kết quả tìm kiếm không thay thế tư vấn hoặc chẩn đoán y khoa.</p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
     <section id="search-output" hidden aria-label="Kết quả tìm kiếm">
-      <div id="translation-info" class="translation-info" hidden></div>
       <div id="suggestion" class="suggestion"></div>
+      <section id="rag-panel" class="rag-panel" hidden aria-labelledby="rag-title">
+        <div class="rag-top"><div><span class="eyebrow">RETRIEVAL-AUGMENTED GENERATION</span><h2 id="rag-title">Câu trả lời từ tài liệu</h2></div><span id="rag-generator" class="tag"></span></div>
+        <div id="rag-answer" class="rag-answer"></div>
+        <p id="rag-meta" class="rag-meta"></p>
+        <div id="rag-sources" class="rag-sources"></div>
+        <p id="rag-disclaimer" class="rag-disclaimer"></p>
+      </section>
       <div class="results-heading"><div><span class="eyebrow">KẾT QUẢ KHÁM PHÁ</span><h2>Tài liệu liên quan</h2></div><span id="result-count"></span></div>
       <div id="results" class="results"></div>
       <p id="result-note" class="result-note"></p>
     </section>
     <section class="how-it-works" id="how-it-works" aria-label="Cách tìm kiếm hoạt động">
-      <div><span class="step">01</span><h3>Mô tả chủ đề</h3><p>Nhập tiếng Việt hoặc tiếng Anh. Truy vấn tiếng Việt được dịch trước khi tìm; nên viết ngắn và có dấu.</p></div>
-      <div><span class="step">02</span><h3>Gợi ý nhóm bệnh</h3><p>Naive Bayes dự đoán nhóm phù hợp để bạn định hướng tìm kiếm.</p></div>
-      <div><span class="step">03</span><h3>Tìm nội dung gần nhất</h3><p>Tìm theo từ khóa với TF-IDF, theo ngữ nghĩa với MiniLM hoặc gộp hai bảng xếp hạng bằng hybrid.</p></div>
+      <div><span class="step">01</span><h3>Thêm dữ liệu</h3><p>Upload tài liệu riêng hoặc sử dụng trực tiếp kho 7.000 đoạn tiếng Việt có sẵn.</p></div>
+      <div><span class="step">02</span><h3>Đặt câu hỏi</h3><p>Hệ thống truy xuất đồng thời kho gốc và phần nội dung bạn vừa thêm.</p></div>
+      <div><span class="step">03</span><h3>Tìm và trả lời có nguồn</h3><p>Hybrid lấy các đoạn gần nhất; RAG tổng hợp câu trả lời và gắn citation để mở lại từng nguồn.</p></div>
     </section>
   </main>
-  <footer class="wrap"><span>MedFind · Đồ án phân loại & truy xuất văn bản</span><span>Nguồn: <a href="https://huggingface.co/datasets/TimSchopf/medical_abstracts" target="_blank" rel="noopener noreferrer">Medical Abstracts</a> · CC BY-SA 3.0</span><span id="source-dates"></span></footer>
+  <footer class="wrap"><span>MedFind · Đồ án phân loại & truy xuất văn bản</span><span>Nguồn: <a href="https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset" target="_blank" rel="noopener noreferrer">Vietnamese Medical Dataset</a> · Apache-2.0 (theo tác giả)</span><span id="source-dates"></span></footer>
   <dialog id="document-dialog" aria-labelledby="document-title">
-    <div class="dialog-top"><span class="eyebrow">ABSTRACT</span><button id="close-dialog" class="close" aria-label="Đóng abstract">×</button></div>
+    <div class="dialog-top"><span class="eyebrow">NỘI DUNG</span><button id="close-dialog" class="close" aria-label="Đóng nội dung">×</button></div>
     <span id="document-category" class="tag"></span>
     <h2 id="document-title"></h2>
     <p id="derived-title" class="muted"></p>
-    <p id="document-abstract" class="full-abstract" lang="en"></p>
+    <p id="document-abstract" class="full-abstract" lang="vi"></p>
     <p id="document-source" class="muted"></p>
     <button id="similar-button" class="primary">Tìm tài liệu tương tự <span aria-hidden="true">↗</span></button>
   </dialog>

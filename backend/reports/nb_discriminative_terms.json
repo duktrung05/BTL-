@@ -1,412 +1,576 @@
 {
-  "Cardiovascular diseases": [
+  "dinh-duong": [
     {
-      "term": "coronary",
-      "log_odds": 4.365232
+      "term": "g\u1ea1o l\u1ee9t",
+      "log_odds": 3.163972
     },
     {
-      "term": "myocardial",
-      "log_odds": 4.269445
+      "term": "l\u1ee9t",
+      "log_odds": 3.161529
     },
     {
-      "term": "cad",
-      "log_odds": 3.772866
+      "term": "salad",
+      "log_odds": 3.08976
     },
     {
-      "term": "hypertensive",
-      "log_odds": 3.682899
+      "term": "th\u01b0\u1edfng th\u1ee9c",
+      "log_odds": 2.991669
     },
     {
-      "term": "doxazosin",
-      "log_odds": 3.670069
+      "term": "m\u00ec",
+      "log_odds": 2.98738
     },
     {
-      "term": "ventricular",
-      "log_odds": 3.632025
+      "term": "nhi\u00eau calo",
+      "log_odds": 2.986841
     },
     {
-      "term": "tachycardia",
-      "log_odds": 3.625257
+      "term": "h\u01b0\u01a1ng v\u1ecb",
+      "log_odds": 2.976205
     },
     {
-      "term": "diastolic",
-      "log_odds": 3.573714
+      "term": "calo",
+      "log_odds": 2.964948
     },
     {
-      "term": "antihypertensive",
-      "log_odds": 3.534399
+      "term": "th\u01a1m ngon",
+      "log_odds": 2.909335
     },
     {
-      "term": "systolic",
-      "log_odds": 3.491339
+      "term": "ngon v\u00e0",
+      "log_odds": 2.864336
     },
     {
-      "term": "renin",
-      "log_odds": 3.480786
+      "term": "l\u01b0\u1ee3ng calo",
+      "log_odds": 2.858639
     },
     {
-      "term": "angioplasty",
-      "log_odds": 3.449061
+      "term": "b\u00e1nh m\u00ec",
+      "log_odds": 2.843691
     },
     {
-      "term": "angina",
-      "log_odds": 3.385962
+      "term": "\u00edt calo",
+      "log_odds": 2.812661
     },
     {
-      "term": "chd",
-      "log_odds": 3.36501
+      "term": "\u0103n ki\u00eang",
+      "log_odds": 2.744659
     },
     {
-      "term": "atenolol",
-      "log_odds": 3.347108
+      "term": "\u0103n k\u00e8m",
+      "log_odds": 2.71924
     },
     {
-      "term": "aortic",
-      "log_odds": 3.328406
+      "term": "\u0103n h\u1ea1t",
+      "log_odds": 2.71221
     },
     {
-      "term": "diuretics",
-      "log_odds": 3.290648
+      "term": "b\u00e1nh",
+      "log_odds": 2.703269
     },
     {
-      "term": "congestive",
-      "log_odds": 3.238508
+      "term": "n\u01b0\u1edbng",
+      "log_odds": 2.698004
     },
     {
-      "term": "mitral",
-      "log_odds": 3.225515
+      "term": "l\u00e0m b\u00e1nh",
+      "log_odds": 2.679758
     },
     {
-      "term": "lv",
-      "log_odds": 3.216437
+      "term": "no l\u00e2u",
+      "log_odds": 2.672366
     }
   ],
-  "Digestive system diseases": [
+  "gioi_tinh": [
     {
-      "term": "colitis",
-      "log_odds": 4.522462
+      "term": "bao cao",
+      "log_odds": 3.772153
     },
     {
-      "term": "gallstones",
-      "log_odds": 4.347573
+      "term": "tinh tr\u00f9ng",
+      "log_odds": 3.713084
     },
     {
-      "term": "crohn's",
-      "log_odds": 4.302112
+      "term": "xu\u1ea5t tinh",
+      "log_odds": 3.623707
     },
     {
-      "term": "cirrhosis",
-      "log_odds": 4.271083
+      "term": "tr\u00e1nh thai",
+      "log_odds": 3.565626
     },
     {
-      "term": "stones",
-      "log_odds": 4.194124
+      "term": "tinh d\u1ecbch",
+      "log_odds": 3.472534
     },
     {
-      "term": "gallstone",
-      "log_odds": 4.173259
+      "term": "d\u01b0\u01a1ng v\u1eadt",
+      "log_odds": 3.471348
     },
     {
-      "term": "ulcerative",
-      "log_odds": 4.154499
+      "term": "quan h\u1ec7",
+      "log_odds": 3.443011
     },
     {
-      "term": "pylori",
-      "log_odds": 4.062338
+      "term": "khi quan",
+      "log_odds": 3.42397
     },
     {
-      "term": "gallbladder",
-      "log_odds": 3.821394
+      "term": "h\u1ec7 t\u00ecnh",
+      "log_odds": 3.398395
     },
     {
-      "term": "peptic",
-      "log_odds": 3.816909
+      "term": "v\u1ee3",
+      "log_odds": 3.396368
     },
     {
-      "term": "lithotripsy",
-      "log_odds": 3.729225
+      "term": "t\u00ecnh d\u1ee5c",
+      "log_odds": 3.379554
     },
     {
-      "term": "omeprazole",
-      "log_odds": 3.68134
+      "term": "th\u1ee7 d\u00e2m",
+      "log_odds": 3.35676
     },
     {
-      "term": "diarrhea",
-      "log_odds": 3.617115
+      "term": "quy \u0111\u1ea7u",
+      "log_odds": 3.353735
     },
     {
-      "term": "helicobacter",
-      "log_odds": 3.560715
+      "term": "th\u1ee5 thai",
+      "log_odds": 3.324183
     },
     {
-      "term": "gastroesophageal",
-      "log_odds": 3.556718
+      "term": "bao quy",
+      "log_odds": 3.295538
     },
     {
-      "term": "ulcer",
-      "log_odds": 3.540218
+      "term": "d\u00e2m",
+      "log_odds": 3.281423
     },
     {
-      "term": "coeliac",
-      "log_odds": 3.509581
+      "term": "m\u00e0o",
+      "log_odds": 3.256697
     },
     {
-      "term": "reflux",
-      "log_odds": 3.505765
+      "term": "b\u1ea1n t\u00ecnh",
+      "log_odds": 3.24931
     },
     {
-      "term": "emptying",
-      "log_odds": 3.497196
+      "term": "ng\u1eeba thai",
+      "log_odds": 3.217917
     },
     {
-      "term": "cirrhotic",
-      "log_odds": 3.491973
+      "term": "ch\u1ed3ng",
+      "log_odds": 3.195267
     }
   ],
-  "General pathological conditions": [
+  "khoe_dep": [
     {
-      "term": "arthroplasties",
-      "log_odds": 2.845714
+      "term": "n\u1ea1",
+      "log_odds": 3.547379
     },
     {
-      "term": "deletions",
-      "log_odds": 2.744955
+      "term": "m\u1eb7t n\u1ea1",
+      "log_odds": 3.547379
     },
     {
-      "term": "emphysema",
-      "log_odds": 2.721352
+      "term": "ch\u00e2n l\u00f4ng",
+      "log_odds": 3.305957
     },
     {
-      "term": "rewarming",
-      "log_odds": 2.710625
+      "term": "ch\u1ed1ng n\u1eafng",
+      "log_odds": 3.302543
     },
     {
-      "term": "stridor",
-      "log_odds": 2.655384
+      "term": "l\u1ed7 ch\u00e2n",
+      "log_odds": 3.29756
     },
     {
-      "term": "revision",
-      "log_odds": 2.605134
+      "term": "cho da",
+      "log_odds": 3.267881
     },
     {
-      "term": "cadaveric",
-      "log_odds": 2.540261
+      "term": "m\u1ef9 ph\u1ea9m",
+      "log_odds": 3.254306
     },
     {
-      "term": "paralysis",
-      "log_odds": 2.540193
+      "term": "lo\u1ea1i da",
+      "log_odds": 3.240908
     },
     {
-      "term": "asthma",
-      "log_odds": 2.528224
+      "term": "r\u1eeda m\u1eb7t",
+      "log_odds": 3.22447
     },
     {
-      "term": "oedema",
-      "log_odds": 2.490351
+      "term": "kem d\u01b0\u1ee1ng",
+      "log_odds": 3.177591
     },
     {
-      "term": "ears",
-      "log_odds": 2.475919
+      "term": "t\u1ea9y t\u1ebf",
+      "log_odds": 3.172855
     },
     {
-      "term": "ari",
-      "log_odds": 2.471148
+      "term": "da m\u1eb7t",
+      "log_odds": 3.172605
     },
     {
-      "term": "wheezing",
-      "log_odds": 2.461707
+      "term": "da \u0111\u1ea7u",
+      "log_odds": 3.167313
     },
     {
-      "term": "hypoxia",
-      "log_odds": 2.452742
+      "term": "t\u1ea9y trang",
+      "log_odds": 3.13851
     },
     {
-      "term": "hip",
-      "log_odds": 2.431578
+      "term": "trang \u0111i\u1ec3m",
+      "log_odds": 3.121992
     },
     {
-      "term": "trisomy",
-      "log_odds": 2.413478
+      "term": "v\u1ec7 da",
+      "log_odds": 3.094485
     },
     {
-      "term": "arthroplasty",
-      "log_odds": 2.405865
+      "term": "kem ch\u1ed1ng",
+      "log_odds": 3.093637
     },
     {
-      "term": "f508",
-      "log_odds": 2.390723
+      "term": "serum",
+      "log_odds": 3.070453
     },
     {
-      "term": "n2o",
-      "log_odds": 2.37593
+      "term": "m\u00e1i t\u00f3c",
+      "log_odds": 3.067482
     },
     {
-      "term": "patient-controlled",
-      "log_odds": 2.360958
+      "term": "thoa",
+      "log_odds": 3.063219
     }
   ],
-  "Neoplasms": [
+  "me_va_be": [
     {
-      "term": "metastases",
-      "log_odds": 4.319275
+      "term": "tr\u1ebb b\u1ecb",
+      "log_odds": 3.285742
     },
     {
-      "term": "melanoma",
-      "log_odds": 4.233235
+      "term": "\u0111\u1ec3 b\u00e9",
+      "log_odds": 3.039304
     },
     {
-      "term": "carcinoma",
-      "log_odds": 4.19766
+      "term": "gi\u00fap b\u00e9",
+      "log_odds": 3.010131
     },
     {
-      "term": "squamous",
-      "log_odds": 4.138969
+      "term": "c\u1ee7a b\u00e9",
+      "log_odds": 2.993907
     },
     {
-      "term": "carcinomas",
-      "log_odds": 4.107139
+      "term": "\u0103n d\u1eb7m",
+      "log_odds": 2.990133
     },
     {
-      "term": "cancer",
-      "log_odds": 4.05106
+      "term": "tr\u1ebb s\u01a1",
+      "log_odds": 2.976872
     },
     {
-      "term": "cancers",
-      "log_odds": 3.965311
+      "term": "gi\u00fap tr\u1ebb",
+      "log_odds": 2.972166
     },
     {
-      "term": "breast",
-      "log_odds": 3.738352
+      "term": "cho b\u00e9",
+      "log_odds": 2.938697
     },
     {
-      "term": "adenocarcinoma",
-      "log_odds": 3.703604
+      "term": "khi tr\u1ebb",
+      "log_odds": 2.916167
     },
     {
-      "term": "papillomavirus",
-      "log_odds": 3.615334
+      "term": "tr\u1ebb th\u00e1ng",
+      "log_odds": 2.906596
     },
     {
-      "term": "tumor",
-      "log_odds": 3.605482
+      "term": "d\u1eb7m",
+      "log_odds": 2.902738
     },
     {
-      "term": "metastasis",
-      "log_odds": 3.585761
+      "term": "r\u1ed1n",
+      "log_odds": 2.893977
+    },
+    {
+      "term": "m\u1eb9 c\u1ea7n",
+      "log_odds": 2.87886
+    },
+    {
+      "term": "cho tr\u1ebb",
+      "log_odds": 2.847483
+    },
+    {
+      "term": "s\u01a1 sinh",
+      "log_odds": 2.824815
+    },
+    {
+      "term": "th\u00e1ng tu\u1ed5i",
+      "log_odds": 2.787247
+    },
+    {
+      "term": "c\u1ee7a thai",
+      "log_odds": 2.786269
+    },
+    {
+      "term": "khi\u1ebfn b\u00e9",
+      "log_odds": 2.764736
+    },
+    {
+      "term": "m\u1ecdc r\u0103ng",
+      "log_odds": 2.759956
+    },
+    {
+      "term": "b\u00e9",
+      "log_odds": 2.759311
+    }
+  ],
+  "nguoi_cao_tuoi": [
+    {
+      "term": "ng\u01b0\u1eddi gi\u00e0",
+      "log_odds": 3.957557
+    },
+    {
+      "term": "ng\u01b0\u1eddi cao",
+      "log_odds": 3.566484
+    },
+    {
+      "term": "cao tu\u1ed5i",
+      "log_odds": 3.457891
+    },
+    {
+      "term": "gi\u00e0",
+      "log_odds": 3.187773
+    },
+    {
+      "term": "s\u00fat tr\u00ed",
+      "log_odds": 3.10418
+    },
+    {
+      "term": "b\u1ec7nh alzheimer",
+      "log_odds": 3.095571
+    },
+    {
+      "term": "ensure",
+      "log_odds": 3.044709
+    },
+    {
+      "term": "sa s\u00fat",
+      "log_odds": 3.016447
+    },
+    {
+      "term": "b\u1ec7nh parkinson",
+      "log_odds": 2.968652
+    },
+    {
+      "term": "ensure gold",
+      "log_odds": 2.962237
+    },
+    {
+      "term": "l\u00e3o th\u1ecb",
+      "log_odds": 2.913718
+    },
+    {
+      "term": "s\u1eefa ensure",
+      "log_odds": 2.913344
+    },
+    {
+      "term": "parkinson",
+      "log_odds": 2.88962
+    },
+    {
+      "term": "alzheimer",
+      "log_odds": 2.888412
+    },
+    {
+      "term": "\u0111o \u0111\u01b0\u1eddng",
+      "log_odds": 2.813082
+    },
+    {
+      "term": "kh\u1edbp h\u00e1ng",
+      "log_odds": 2.801386
+    },
+    {
+      "term": "di c\u0103n",
+      "log_odds": 2.779081
+    },
+    {
+      "term": "l\u1edbn tu\u1ed5i",
+      "log_odds": 2.733137
+    },
+    {
+      "term": "th\u01b0 d\u1ea1",
+      "log_odds": 2.711487
+    },
+    {
+      "term": "gold",
+      "log_odds": 2.692639
+    }
+  ],
+  "phong_benh_song_khoe": [
+    {
+      "term": "b\u1ec7nh d\u1ea1i",
+      "log_odds": 2.308672
+    },
+    {
+      "term": "d\u1ea1i",
+      "log_odds": 2.270269
+    },
+    {
+      "term": "h\u1eafc l\u00e0o",
+      "log_odds": 2.213678
+    },
+    {
+      "term": "n\u1ed9i s\u1ecd",
+      "log_odds": 2.207769
+    },
+    {
+      "term": "\u00e1c t\u00ednh",
+      "log_odds": 2.161768
+    },
+    {
+      "term": "h\u00e0m d\u01b0\u1edbi",
+      "log_odds": 2.159481
+    },
+    {
+      "term": "r\u0103ng s\u1ed1",
+      "log_odds": 2.112888
+    },
+    {
+      "term": "v\u00f4i h\u00f3a",
+      "log_odds": 2.095668
+    },
+    {
+      "term": "mu\u1ed7i",
+      "log_odds": 2.093836
+    },
+    {
+      "term": "m\u1ea1ch v\u00e0nh",
+      "log_odds": 2.061485
+    },
+    {
+      "term": "s\u00e2u r\u0103ng",
+      "log_odds": 2.056666
+    },
+    {
+      "term": "t\u1ee5y c\u1ea5p",
+      "log_odds": 2.055376
+    },
+    {
+      "term": "\u0111\u01b0\u1eddng m\u1eadt",
+      "log_odds": 2.050887
+    },
+    {
+      "term": "ch\u1eb1ng ch\u00e9o",
+      "log_odds": 2.031906
     },
     {
       "term": "hpv",
-      "log_odds": 3.530496
+      "log_odds": 2.024931
     },
     {
-      "term": "metastatic",
-      "log_odds": 3.502291
+      "term": "stent",
+      "log_odds": 2.019107
     },
     {
-      "term": "tumors",
-      "log_odds": 3.466541
+      "term": "v\u00f4i",
+      "log_odds": 2.014122
     },
     {
-      "term": "mammography",
-      "log_odds": 3.361269
+      "term": "xin hpv",
+      "log_odds": 1.999141
     },
     {
-      "term": "staging",
-      "log_odds": 3.228099
+      "term": "l\u00e0o",
+      "log_odds": 1.992412
     },
     {
-      "term": "ovarian",
-      "log_odds": 3.226041
-    },
-    {
-      "term": "fluorouracil",
-      "log_odds": 3.207997
-    },
-    {
-      "term": "malignancies",
-      "log_odds": 3.202532
+      "term": "c\u00e1c r\u0103ng",
+      "log_odds": 1.976448
     }
   ],
-  "Nervous system diseases": [
+  "tin_tuc_suc_khoe": [
     {
-      "term": "pd",
-      "log_odds": 3.792497
+      "term": "kh\u00e1m b\u1ec7nh",
+      "log_odds": 4.392549
     },
     {
-      "term": "seizures",
-      "log_odds": 3.767307
+      "term": "bhyt",
+      "log_odds": 4.152891
     },
     {
-      "term": "parkinson's",
-      "log_odds": 3.725998
+      "term": "sars-cov-2",
+      "log_odds": 4.001232
     },
     {
-      "term": "dementia",
-      "log_odds": 3.628486
+      "term": "virus sars-cov-2",
+      "log_odds": 3.968251
     },
     {
-      "term": "seizure",
-      "log_odds": 3.62178
+      "term": "covid-19",
+      "log_odds": 3.911425
     },
     {
-      "term": "meningitis",
-      "log_odds": 3.497263
+      "term": "th\u00e0nh ph\u1ed1",
+      "log_odds": 3.817539
     },
     {
-      "term": "epilepsy",
-      "log_odds": 3.477898
+      "term": "covid",
+      "log_odds": 3.810954
     },
     {
-      "term": "migraine",
-      "log_odds": 3.465778
+      "term": "kh\u00e1m ch\u1eefa",
+      "log_odds": 3.795173
     },
     {
-      "term": "antiepileptic",
-      "log_odds": 3.408807
+      "term": "khoa kh\u00e1m",
+      "log_odds": 3.754657
     },
     {
-      "term": "epileptic",
-      "log_odds": 3.379761
+      "term": "f0",
+      "log_odds": 3.754323
     },
     {
-      "term": "eeg",
-      "log_odds": 3.34203
+      "term": "t\u1ea1i b\u1ec7nh",
+      "log_odds": 3.747329
     },
     {
-      "term": "spasticity",
-      "log_odds": 3.213714
+      "term": "ph\u1ed1",
+      "log_odds": 3.744592
     },
     {
-      "term": "cbz",
-      "log_odds": 3.207305
+      "term": "h00",
+      "log_odds": 3.669038
     },
     {
-      "term": "sleep",
-      "log_odds": 3.177818
+      "term": "qu\u1eadn",
+      "log_odds": 3.638117
     },
     {
-      "term": "carbamazepine",
-      "log_odds": 3.161638
+      "term": "qu\u1ea7y",
+      "log_odds": 3.636682
     },
     {
-      "term": "latencies",
-      "log_odds": 3.156453
+      "term": "omicron",
+      "log_odds": 3.619269
     },
     {
-      "term": "cognitive",
-      "log_odds": 3.112637
+      "term": "h30",
+      "log_odds": 3.604075
     },
     {
-      "term": "hydrocephalus",
-      "log_odds": 3.10125
+      "term": "\u0111a khoa",
+      "log_odds": 3.577937
     },
     {
-      "term": "cerebrospinal",
-      "log_odds": 3.088111
+      "term": "ph\u01b0\u1eddng",
+      "log_odds": 3.555979
     },
     {
-      "term": "levodopa",
-      "log_odds": 3.063561
+      "term": "ch\u1ee7 nh\u1eadt",
+      "log_odds": 3.553369
     }
   ]
 }

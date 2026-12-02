@@ -27,26 +27,26 @@ class DenseStub:
 class HybridTests(unittest.TestCase):
     def setUp(self):
         self.rows = [
-            {"id": "a", "abstract": "heart attack", "title": "Heart attack", "category": "Cardiovascular diseases"},
-            {"id": "b", "abstract": "heart disease", "title": "Heart disease", "category": "Cardiovascular diseases"},
-            {"id": "c", "abstract": "gut disease", "title": "Gut disease", "category": "Digestive system diseases"},
+            {"id": "a", "abstract": "trẻ ngủ", "title": "Heart attack", "category": "me_va_be"},
+            {"id": "b", "abstract": "trẻ khỏe", "title": "Heart disease", "category": "me_va_be"},
+            {"id": "c", "abstract": "ăn khỏe", "title": "Gut disease", "category": "dinh-duong"},
         ]
         self.index = SearchIndex.build(self.rows, self.rows)
         self.bundle = {"vectorizer": self.index.vectorizer, "classifier": self, "metadata": {}}
 
     def predict_proba(self, vectors):
-        return [{"Cardiovascular diseases": 1.0} for _ in vectors]
+        return [{"me_va_be": 1.0} for _ in vectors]
 
-    def test_old_default_and_unavailable_dense(self):
+    def test_default_and_unavailable_dense(self):
         service = SearchService(self.bundle, self.index)
-        self.assertEqual(service.search("heart", language="en")["mode"], "keyword")
+        self.assertEqual(service.search("trẻ", language="vi")["mode"], "keyword")
         with self.assertRaises(SearchModeUnavailable):
-            service.search("heart", language="en", mode="semantic")
+            service.search("trẻ", language="vi", mode="semantic")
         self.assertEqual(service.metadata()["search_modes"], ["keyword"])
 
     def test_hybrid_deduplicates_and_tracks_two_branch_ranks(self):
         service = SearchService(self.bundle, self.index, dense_index=DenseStub(self.index))
-        result = service.search("heart", language="en", mode="hybrid", category="Cardiovascular diseases")
+        result = service.search("trẻ", language="vi", mode="hybrid", category="me_va_be")
         self.assertEqual(len(result["results"]), 2)
         self.assertEqual({item["id"] for item in result["results"]}, {"a", "b"})
         self.assertEqual(result["results"][0]["ranks"], {"keyword": 1, "semantic": 2})
@@ -56,11 +56,11 @@ class HybridTests(unittest.TestCase):
 
     def test_hybrid_handles_no_keyword_terms_without_hiding_input_errors(self):
         service = SearchService(self.bundle, self.index, dense_index=DenseStub(self.index))
-        result = service.search("xyzzy", language="en", mode="hybrid")
+        result = service.search("xyzzy", language="vi", mode="hybrid")
         self.assertEqual(result["results"][0]["ranks"], {"semantic": 1})
         self.assertIsNone(result["prediction"])
         with self.assertRaises(ValueError):
-            service.search("xyzzy", language="en", mode="hybrid", category="unknown")
+            service.search("xyzzy", language="vi", mode="hybrid", category="unknown")
 
     def test_hard_split_covers_each_token_and_makes_progress(self):
         text = "One fine day. Two fine days. Three very fine days."

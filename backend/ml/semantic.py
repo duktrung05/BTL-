@@ -10,18 +10,18 @@ from threading import Lock
 from ml.retrieval import SearchIndex
 
 
-MODEL_ID = "sentence-transformers/multi-qa-MiniLM-L6-cos-v1"
-MODEL_REVISION = "b207367332321f8e44f96e224ef15bc607f4dbf0"
+MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+MODEL_REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
 MODEL_FILE = "onnx/model_quint8_avx2.onnx"
 MODEL_FILES = {
-    "tokenizer.json": "7fa9272f7ef1ebd1666bb3bfd9d4707660ff0076ca9d1671cd9a9c6e18e03331",
-    MODEL_FILE: "773212b274aa3b5c3f388e32d6514c1ed000f31074d46d957a08c6e352fe1064",
+    "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+    MODEL_FILE: "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
 }
-FULL_LIMIT = 250
-CHUNK_LIMIT = 180
+FULL_LIMIT = 128
+CHUNK_LIMIT = 128
 DIMENSIONS = 384
-INDEX_VERSION = 1
-SENTENCE_BREAK = re.compile(r"""[.!?]+(?:["')\]]+)?\s+(?=[A-Z0-9])""")
+INDEX_VERSION = 2
+SENTENCE_BREAK = re.compile(r"""[.!?]+(?:["')\]]+)?\s+(?=\w)""")
 
 
 def sha256_file(path):
@@ -85,6 +85,8 @@ class MiniLM:
                 raise ValueError(f"Invalid checksum for {path.name}")
         self.np = np
         self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
+        padding = self.tokenizer.padding or {}
+        self.padding = {key: padding[key] for key in ("pad_id", "pad_type_id", "pad_token", "direction") if key in padding}
         self.tokenizer.no_padding()
         self.tokenizer.no_truncation()
         self.encoder = Tokenizer.from_str(self.tokenizer.to_str())
@@ -102,7 +104,7 @@ class MiniLM:
     def encode(self, texts, limit=FULL_LIMIT):
         with self.lock:
             self.encoder.enable_truncation(max_length=limit)
-            self.encoder.enable_padding()
+            self.encoder.enable_padding(**self.padding)
             encoded = self.encoder.encode_batch(texts)
         fields = {"input_ids": "ids", "attention_mask": "attention_mask", "token_type_ids": "type_ids"}
         values = {name: self.np.array([getattr(row, fields[name]) for row in encoded], dtype=self.np.int64)
@@ -137,7 +139,7 @@ class DenseIndex:
             raise ValueError(f"Invalid index arrays: {path.name}")
 
     def search(self, text, k=5, category=None, exclude_id=None, *, allowed_ids=None, query_vector=None):
-        SearchIndex.validate(text, k, category)
+        SearchIndex.validate(text, k, category, self.sparse_index.category_names)
         vector = self.encoder.encode([text])[0] if query_vector is None else query_vector
         return self.rank(vector, k, category, exclude_id, allowed_ids=allowed_ids)
 

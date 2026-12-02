@@ -1,16 +1,14 @@
 import json
+import base64
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
-from unittest.mock import patch
-import io
 
 from server import make_handler
 from service import SearchService
-from ml.translation import TranslationUnavailable
 from test_retrieval import fixture
 
 
@@ -33,6 +31,17 @@ class ServerTests(unittest.TestCase):
         with urlopen(self.url + path, timeout=5) as response:
             return response.status, response.read(), response.headers
 
+    def post(self, path, payload):
+        from urllib.request import Request
+        request = Request(
+            self.url + path,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=5) as response:
+            return response.status, response.read(), response.headers
+
     def test_static_and_metadata(self):
         status, body, headers = self.read("/")
         self.assertEqual(status, 200)
@@ -42,9 +51,9 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(self.read(path)[0], 200)
 
     def test_search_detail_and_similar(self):
-        _, body, _ = self.read("/api/search?" + urlencode({"q": "heart blood pressure", "k": 5}))
+        _, body, _ = self.read("/api/search?" + urlencode({"q": "trẻ sơ sinh", "k": 5}))
         data = json.loads(body)
-        self.assertEqual(data["prediction"]["category"], "Cardiovascular diseases")
+        self.assertEqual(data["prediction"]["category"], "me_va_be")
         doc_id = data["results"][0]["id"]
         self.assertIn("abstract", json.loads(self.read("/api/documents/" + doc_id)[1]))
         similar = json.loads(self.read("/api/similar?id=" + doc_id)[1])
@@ -57,24 +66,70 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(context.exception.code, code)
             self.assertIn("error", json.loads(context.exception.read()))
 
-    def test_vietnamese_search_and_provider_failure(self):
-        # Use a fresh phrase so cached responses cannot mask provider failures.
-        with patch("ml.translation.QueryTranslator.translate", return_value="heart blood pressure"):
-            data = json.loads(self.read("/api/search?" + urlencode({"q": "tìm tài liệu về huyết áp", "lang": "vi"}))[1])
-        self.assertTrue(data["translation"]["translated"])
-        self.assertEqual(data["search_query"], "heart blood pressure")
-        with patch("ml.translation.QueryTranslator.translate", side_effect=TranslationUnavailable("Dịch vụ chưa sẵn sàng")), self.assertRaises(HTTPError) as context:
-            self.read("/api/search?" + urlencode({"q": "tìm tài liệu về bệnh tim", "lang": "vi"}))
-        self.assertEqual(context.exception.code, 503)
+    def test_native_query_normalization_and_language_validation(self):
+        query = "  trẻ sơ sinh  "
+        data = json.loads(self.read("/api/search?" + urlencode({"q": query, "lang": "vi"}))[1])
+        self.assertEqual(data["query"], query)
+        self.assertEqual(data["search_query"], query.strip())
+        for language in ("en", "fr"):
+            with self.subTest(language=language), self.assertRaises(HTTPError) as context:
+                self.read("/api/search?" + urlencode({"q": query, "lang": language}))
+            self.assertEqual(context.exception.code, 400)
+            context.exception.close()
 
-    def test_bad_symptom_translation_is_http_error_instead_of_results(self):
-        payload = {"responseStatus": 200, "responseData": {"translatedText": "I'm studying"}}
-        with patch("ml.translation.urlopen", return_value=io.BytesIO(json.dumps(payload).encode())), self.assertRaises(HTTPError) as context:
-            self.read("/api/search?" + urlencode({"q": "tôi bị đau bụng hôm nay", "lang": "vi"}))
+    def test_unavailable_semantic_returns_structured_error(self):
+        with self.assertRaises(HTTPError) as context:
+            self.read("/api/search?" + urlencode({"q": "trẻ sơ sinh", "mode": "semantic"}))
         self.assertEqual(context.exception.code, 503)
-        data = json.loads(context.exception.read())
-        self.assertIn("thuật ngữ triệu chứng", data["error"])
-        self.assertNotIn("results", data)
+        self.assertIn("error", json.loads(context.exception.read()))
+        context.exception.close()
+
+    def test_rag_answer_endpoint(self):
+        status, body, _ = self.post("/api/answer", {
+            "q": "chăm sóc trẻ sơ sinh", "k": 2,
+            "mode": "keyword", "generator": "extractive",
+        })
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertEqual(data["generator"]["used"], "extractive")
+        self.assertEqual(len(data["citations"]), 2)
+        self.assertIn("[1]", data["answer"])
+        self.assertEqual(data["retrieval"]["count"], 2)
+
+    def test_rag_rejects_bad_json_and_unknown_generator(self):
+        from urllib.request import Request
+        request = Request(self.url + "/api/answer", data=b"not-json", method="POST")
+        with self.assertRaises(HTTPError) as context:
+            urlopen(request, timeout=5)
+        self.assertEqual(context.exception.code, 400)
+        context.exception.close()
+        with self.assertRaises(HTTPError) as context:
+            self.post("/api/answer", {"q": "trẻ sơ sinh", "mode": "keyword", "generator": "bad"})
+        self.assertEqual(context.exception.code, 400)
+        context.exception.close()
+
+    def test_upload_search_rag_and_delete(self):
+        content = "Dược chất Veloramin được nghiên cứu cho hội chứng hiếm ZX-42. Chỉ sử dụng khi có bác sĩ theo dõi."
+        status, body, _ = self.post("/api/uploads", {
+            "filename": "private-note.txt",
+            "content_base64": base64.b64encode(content.encode()).decode(),
+            "category": "me_va_be",
+        })
+        self.assertEqual(status, 201)
+        uploaded = json.loads(body)
+        listing = json.loads(self.read("/api/uploads")[1])
+        self.assertEqual(listing["uploaded_documents"], 1)
+        search = json.loads(self.read("/api/search?" + urlencode({"q": "Veloramin ZX-42", "mode": "keyword"}))[1])
+        self.assertEqual(search["results"][0]["origin"], "upload")
+        _, rag_body, _ = self.post("/api/answer", {
+            "q": "Veloramin dùng cho hội chứng nào?", "mode": "keyword", "generator": "extractive",
+        })
+        self.assertEqual(json.loads(rag_body)["citations"][0]["origin"], "upload")
+        from urllib.request import Request
+        request = Request(self.url + "/api/uploads/" + uploaded["upload_id"], method="DELETE")
+        with urlopen(request, timeout=5) as response:
+            deleted = json.load(response)
+        self.assertEqual(deleted["uploaded_documents"], 0)
 
 
 if __name__ == "__main__":

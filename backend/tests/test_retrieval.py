@@ -8,10 +8,10 @@ from service import SearchService
 
 def fixture():
     documents = [
-        {"id": "heart-1", "title": "Heart treatment", "abstract": "heart cardiac blood pressure treatment", "category": "Cardiovascular diseases"},
-        {"id": "heart-2", "title": "Blood pressure", "abstract": "heart blood pressure hypertension therapy", "category": "Cardiovascular diseases"},
-        {"id": "brain-1", "title": "Epilepsy treatment", "abstract": "brain seizure epilepsy treatment", "category": "Nervous system diseases"},
-        {"id": "brain-2", "title": "Brain therapy", "abstract": "brain epilepsy neurological therapy", "category": "Nervous system diseases"},
+        {"id": "baby-1", "title": "Chăm sóc trẻ", "abstract": "trẻ sơ sinh chăm sóc ngủ", "category": "me_va_be", "language": "vi"},
+        {"id": "baby-2", "title": "Giấc ngủ của trẻ", "abstract": "trẻ sơ sinh giấc ngủ mẹ", "category": "me_va_be", "language": "vi"},
+        {"id": "food-1", "title": "Thực phẩm", "abstract": "rau quả vitamin thực phẩm chăm sóc", "category": "dinh-duong", "language": "vi"},
+        {"id": "food-2", "title": "Dinh dưỡng", "abstract": "rau quả vitamin chất xơ", "category": "dinh-duong", "language": "vi"},
     ]
     vectorizer = SparseTextVectorizer(mode="tfidf", min_df=1)
     vectors = vectorizer.fit_transform(row["abstract"] for row in documents)
@@ -25,7 +25,7 @@ class RetrievalTests(unittest.TestCase):
         self.documents, self.bundle, self.index = fixture()
 
     def test_cosine_matches_direct_calculation(self):
-        query = "blood pressure heart"
+        query = "sơ sinh trẻ"
         vector = self.index.vectorizer.transform([query])[0]
         expected = []
         for row, other in zip(self.documents, self.index.vectorizer.transform(row["abstract"] for row in self.documents)):
@@ -40,11 +40,11 @@ class RetrievalTests(unittest.TestCase):
             self.assertAlmostEqual(row["similarity"], score, places=6)
 
     def test_filters_and_self_exclusion(self):
-        results = self.index.search("heart treatment brain", category="Nervous system diseases", exclude_id="brain-1")
-        self.assertEqual([row["id"] for row in results], ["brain-2"])
+        results = self.index.search("trẻ chăm vitamin", category="dinh-duong", exclude_id="food-1")
+        self.assertEqual([row["id"] for row in results], ["food-2"])
 
     def test_no_zero_similarity_results(self):
-        self.assertEqual(self.index.search("blood", category="Nervous system diseases"), [])
+        self.assertEqual(self.index.search("sơ", category="dinh-duong"), [])
 
     def test_invalid_queries_and_parameters(self):
         for query in ("", "   ", "!!!", "xyzzyqwerty"):
@@ -52,9 +52,9 @@ class RetrievalTests(unittest.TestCase):
                 self.index.search(query)
         for k in (0, 21, -1, True):
             with self.subTest(k=k), self.assertRaises(ValueError):
-                self.index.search("heart", k=k)
+                self.index.search("trẻ", k=k)
         with self.assertRaises(ValueError):
-            self.index.search("heart", category="invalid")
+            self.index.search("trẻ", category="invalid")
 
     def test_nb_rejects_out_of_vocabulary(self):
         with self.assertRaises(ValueError):
@@ -62,17 +62,17 @@ class RetrievalTests(unittest.TestCase):
 
     def test_held_out_terms_do_not_enter_vocabulary(self):
         reference = self.documents[:2]
-        held_out = {"id": "test", "title": "Test", "abstract": "nevertrainedtoken heart", "category": "Cardiovascular diseases"}
+        held_out = {"id": "test", "title": "Test", "abstract": "nevertrainedtoken trẻ", "category": "me_va_be"}
         index = SearchIndex.build(reference, reference + [held_out])
         self.assertNotIn("nevertrainedtoken", index.vectorizer.vocabulary_)
 
     def test_combined_service_and_recommendations(self):
         service = SearchService(self.bundle, self.index)
-        result = service.search("heart blood pressure")
-        self.assertEqual(result["prediction"]["category"], "Cardiovascular diseases")
-        self.assertEqual(result["results"][0]["category"], "Cardiovascular diseases")
-        similar = service.similar("heart-1")
-        self.assertNotIn("heart-1", [row["id"] for row in similar["results"]])
+        result = service.search("trẻ sơ sinh")
+        self.assertEqual(result["prediction"]["category"], "me_va_be")
+        self.assertEqual(result["results"][0]["category"], "me_va_be")
+        similar = service.similar("baby-1")
+        self.assertNotIn("baby-1", [row["id"] for row in similar["results"]])
         with self.assertRaises(KeyError):
             service.document("missing")
 

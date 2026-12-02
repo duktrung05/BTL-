@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import sys
 import threading
 from datetime import datetime, timezone
@@ -9,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
@@ -34,17 +35,19 @@ def main():
         assert metrics[name] == stored[name], name
 
     examples = [
-        ("Tim mạch", "coronary artery disease hypertension blood pressure treatment"),
-        ("Tiêu hóa", "gastric ulcer liver disease digestive treatment"),
-        ("Khối u", "breast cancer tumor chemotherapy treatment"),
-        ("Thần kinh", "epilepsy brain seizure neurological treatment"),
-        ("Bệnh lý chung", "inflammation infection fever immune response"),
-        ("Tim mạch", "myocardial infarction coronary bypass surgery"),
-        ("Tiêu hóa", "Crohn disease inflammatory bowel colon"),
-        ("Khối u", "lung carcinoma cancer survival"),
-        ("Thần kinh", "Parkinson disease brain dopamine neurons"),
-        ("Bệnh lý chung", "wound healing inflammation tissue injury"),
+        ("Tim mạch", "điều trị tăng huyết áp"),
+        ("Tiêu hóa", "đau bụng viêm loét dạ dày"),
+        ("Dinh dưỡng", "thực phẩm giàu vitamin"),
+        ("Mẹ và bé", "chăm sóc trẻ sơ sinh"),
+        ("Khỏe đẹp", "chăm sóc da mụn"),
+        ("Sức khỏe", "phòng bệnh tiểu đường"),
+        ("Vận động", "tập thể dục sức khỏe"),
+        ("Thai kỳ", "dinh dưỡng khi mang thai"),
+        ("Thần kinh", "đau đầu mất ngủ"),
+        ("Hô hấp", "ho sốt viêm phổi"),
     ]
+    assert service.metadata()["source"] == "mtue29/vietnamese-medical-dataset"
+    assert service.metadata()["language"] == "vi"
     server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(service))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -54,27 +57,51 @@ def main():
         with urlopen(base + path, timeout=10) as response:
             return json.load(response)
 
+    def post(path, payload):
+        request = Request(
+            base + path,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+
     outputs = []
     try:
         assert get("/api/health")["application"] == "medfind"
-        for topic, query in examples:
-            response = get("/api/search?" + urlencode({"q": query, "k": 5}))
-            assert len(response["results"]) == 5
-            assert all(row["similarity"] > 0 for row in response["results"])
-            first = response["results"][0]
-            document = get("/api/documents/" + first["id"])
-            assert document["abstract"]
-            similar = get("/api/similar?" + urlencode({"id": first["id"]}))
-            assert first["id"] not in {row["id"] for row in similar["results"]}
-            filtered = get("/api/search?" + urlencode({"q": query, "category": first["category"]}))
-            assert all(row["category"] == first["category"] for row in filtered["results"])
-            outputs.append({"intended_topic": topic, "query": query, "prediction": response["prediction"], "results": response["results"], "elapsed_ms": response["elapsed_ms"]})
+        for mode in service.metadata()["search_modes"]:
+            for topic, query in examples:
+                response = get("/api/search?" + urlencode({"q": query, "k": 5, "mode": mode}))
+                assert response["search_query"] == query
+                assert len(response["results"]) == 5
+                assert response["mode"] == mode
+                score = "rrf_score" if mode == "hybrid" else "similarity"
+                assert all(row[score] > 0 for row in response["results"])
+                first = response["results"][0]
+                document = get("/api/documents/" + first["id"])
+                assert document["abstract"]
+                similar = get("/api/similar?" + urlencode({"id": first["id"], "mode": mode}))
+                assert first["id"] not in {row["id"] for row in similar["results"]}
+                filtered = get("/api/search?" + urlencode({"q": query, "category": first["category"], "mode": mode}))
+                assert all(row["category"] == first["category"] for row in filtered["results"])
+                outputs.append({"mode": mode, "intended_topic": topic, "query": query, "prediction": response["prediction"], "results": response["results"], "elapsed_ms": response["elapsed_ms"]})
         for query in ("", "!!!", "xyzzyqwerty"):
             try:
                 get("/api/search?" + urlencode({"q": query}))
                 raise AssertionError("Expected invalid query rejection")
             except HTTPError as error:
                 assert error.code == 400
+        rag_mode = "hybrid" if service.dense_index is not None else "keyword"
+        rag = post("/api/answer", {
+            "q": "chăm sóc trẻ sơ sinh",
+            "k": 5,
+            "mode": rag_mode,
+            "generator": "extractive",
+        })
+        cited = {int(number) for number in re.findall(r"\[(\d+)\]", rag["answer"])}
+        available = {source["number"] for source in rag["citations"]}
+        assert rag["answer"] and cited and cited <= available
     finally:
         server.shutdown()
         server.server_close()
@@ -83,10 +110,13 @@ def main():
     (reports / "demo_queries.json").write_text(json.dumps(outputs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     verification = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": manifest["source"], "native_vietnamese_queries": True,
         "status": "PASS", "python": sys.version.split()[0],
         "manifest_hashes_match": True, "documents": len(service.index.documents),
         "nb_test_predictions_rechecked": len(test), "nb_metrics_match": True,
+        "search_modes": service.metadata()["search_modes"],
         "http_demo_queries": len(outputs), "filter_detail_similar_checks": True,
+        "rag_answer_and_citations_checked": True,
         "empty_and_oov_rejected": True,
         "manual_relevance_review": "Not performed by a human expert; demo queries are functional checks.",
     }

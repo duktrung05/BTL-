@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from collections import Counter
 from typing import Iterable
 
 
-TOKEN_PATTERN = re.compile(r"[a-z][a-z0-9'-]+")
+TOKEN_PATTERN = re.compile(r"[^\W\d_][\w'-]*", re.UNICODE)
 
 
 class SparseTextVectorizer:
@@ -38,7 +39,7 @@ class SparseTextVectorizer:
         self.idf_: list[float] = []
 
     def _analyze(self, text: str) -> list[str]:
-        text = text.lower()
+        text = unicodedata.normalize("NFC", text).lower()
         if getattr(self, "split_hyphens", False):
             text = text.replace("-", " ")
         tokens = TOKEN_PATTERN.findall(text)
