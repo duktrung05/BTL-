@@ -1,6 +1,6 @@
 # MedFind — Tra cứu kiến thức y khoa tiếng Việt
 
-MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset), thay cho Medical Abstracts tiếng Anh.
+MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset)
 
 Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. Luồng RAG luôn trả nguồn để đối chiếu; mặc định tổng hợp trích xuất offline và có thể dùng LLM Ollama chạy cục bộ.
 
