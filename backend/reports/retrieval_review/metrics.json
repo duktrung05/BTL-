@@ -1,0 +1,143 @@
+{
+  "created_at_utc": "2026-12-02T15:52:32.999876+00:00",
+  "source": "mtue29/vietnamese-medical-dataset",
+  "query_spec_sha256": "1151abb0d78449084e1fb23ddb0b0d1ab425e64dc58293e7d006545bab713e67",
+  "reference_documents": 5950,
+  "reference_sha256": "706eefd61f58fc8f9417472fd1717f52f96ef81617dd32f4e00e49f6745df153",
+  "reference_splits": [
+    "train",
+    "validation"
+  ],
+  "labeling": "Concept regex co-occurrence on all reference abstracts. Screening proxy, not human relevance.",
+  "demo_modes": [
+    "keyword",
+    "semantic_chunks",
+    "hybrid"
+  ],
+  "best_proxy_mode_on_validation": "keyword_bigram",
+  "dense_indexes": {
+    "full": {
+      "version": 2,
+      "built_at_utc": "2026-12-02T15:42:23.660548+00:00",
+      "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "geometry": "full",
+      "token_limit": 128,
+      "corpus_sha256": "c4368a26abcf22397f513368b08fda65198ffc00b7f9bc5d739c3fafb51802a4",
+      "documents": 7000,
+      "vectors": 7000,
+      "full_abstracts_over_token_limit": 6388,
+      "build_seconds": 228.821,
+      "size_bytes": 11566708
+    },
+    "chunks": {
+      "version": 2,
+      "built_at_utc": "2026-12-02T15:52:00.589388+00:00",
+      "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "geometry": "chunks",
+      "token_limit": 128,
+      "corpus_sha256": "c4368a26abcf22397f513368b08fda65198ffc00b7f9bc5d739c3fafb51802a4",
+      "documents": 7000,
+      "vectors": 17653,
+      "full_abstracts_over_token_limit": 6388,
+      "build_seconds": 576.889,
+      "size_bytes": 29165476
+    }
+  },
+  "proxy": {
+    "validation": {
+      "keyword": {
+        "precision_at_5": 0.8,
+        "mrr_at_10": 0.9,
+        "recall_at_10": 0.124345,
+        "queries": 5,
+        "median_latency_ms": 2.801
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.96,
+        "mrr_at_10": 1.0,
+        "recall_at_10": 0.137783,
+        "queries": 5,
+        "median_latency_ms": 3.217
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.8,
+        "mrr_at_10": 0.9,
+        "recall_at_10": 0.124345,
+        "queries": 5,
+        "median_latency_ms": 2.658
+      },
+      "semantic_full": {
+        "precision_at_5": 0.28,
+        "mrr_at_10": 0.445,
+        "recall_at_10": 0.026385,
+        "queries": 5,
+        "median_latency_ms": 6.357
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.36,
+        "mrr_at_10": 0.661905,
+        "recall_at_10": 0.050961,
+        "queries": 5,
+        "median_latency_ms": 8.323
+      },
+      "hybrid": {
+        "precision_at_5": 0.72,
+        "mrr_at_10": 1.0,
+        "recall_at_10": 0.090009,
+        "queries": 5,
+        "median_latency_ms": 11.19
+      }
+    },
+    "test": {
+      "keyword": {
+        "precision_at_5": 0.76,
+        "mrr_at_10": 0.866667,
+        "recall_at_10": 0.186732,
+        "queries": 10,
+        "median_latency_ms": 4.988
+      },
+      "keyword_bigram": {
+        "precision_at_5": 0.7,
+        "mrr_at_10": 0.95,
+        "recall_at_10": 0.174217,
+        "queries": 10,
+        "median_latency_ms": 5.378
+      },
+      "keyword_split_hyphens": {
+        "precision_at_5": 0.76,
+        "mrr_at_10": 0.866667,
+        "recall_at_10": 0.169575,
+        "queries": 10,
+        "median_latency_ms": 4.992
+      },
+      "semantic_full": {
+        "precision_at_5": 0.56,
+        "mrr_at_10": 0.753333,
+        "recall_at_10": 0.126086,
+        "queries": 10,
+        "median_latency_ms": 7.22
+      },
+      "semantic_chunks": {
+        "precision_at_5": 0.62,
+        "mrr_at_10": 0.758333,
+        "recall_at_10": 0.138241,
+        "queries": 10,
+        "median_latency_ms": 9.016
+      },
+      "hybrid": {
+        "precision_at_5": 0.76,
+        "mrr_at_10": 0.9,
+        "recall_at_10": 0.179735,
+        "queries": 10,
+        "median_latency_ms": 14.012
+      }
+    }
+  },
+  "pooled_pairs": 374,
+  "pooled_pairs_reviewed": 0,
+  "complete_review_queries": 0,
+  "judged_pool": null,
+  "no_proxy_relevant_queries": []
+}

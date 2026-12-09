@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-02T03:49:39.043793+00:00",
+  "created_at_utc": "2026-12-02T15:36:44.422284+00:00",
   "source": "mtue29/vietnamese-medical-dataset",
   "language": "vi",
   "category_names": {
@@ -30,8 +30,8 @@
     "validation_macro_f1": 0.678907,
     "validation_macro_precision": 0.680218,
     "validation_macro_recall": 0.683809,
-    "vectorization_seconds": 2.673,
-    "model_seconds": 0.329
+    "vectorization_seconds": 4.46,
+    "model_seconds": 0.72
   },
   "final_training_records": 5950,
   "test_records": 1050,

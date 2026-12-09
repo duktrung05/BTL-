@@ -1,0 +1,40 @@
+TÀI LIỆU THỬ NGHIỆM RAG TIẾNG VIỆT — SENLAM742
+Phiên bản: 1.0 — Ngày tạo: 02/12/2026
+
+Toàn bộ tên, địa điểm và quy trình trong tài liệu này là giả lập để kiểm thử phần mềm. Đây không phải hướng dẫn khám, điều trị hoặc thông tin về một cơ sở y tế có thật.
+
+1. GIỚI THIỆU ĐIỂM TƯ VẤN SENLAM742
+
+SenLam742 là điểm tư vấn sức khỏe mô phỏng trong bài thực hành MedFind. Mã nhận diện của chương trình SenLam742 là SL-742-VI. Chương trình chỉ giới thiệu cách đọc tài liệu sức khỏe, chuẩn bị câu hỏi và ghi lại nguồn tham khảo. Chương trình không thực hiện khám bệnh, kê đơn hoặc cấp cứu.
+
+Điểm tư vấn SenLam742 được đặt tại phòng C204, tầng 2, tòa nhà Hoa Giấy trong khu thực hành giả lập. Quầy tiếp nhận ở cửa phía đông của phòng C204. Người tham gia cần mang mã đăng ký và một cuốn sổ ghi chép. Không yêu cầu mang kết quả xét nghiệm hoặc hồ sơ bệnh án.
+
+2. LỊCH HOẠT ĐỘNG VÀ ĐĂNG KÝ SENLAM742
+
+SenLam742 tiếp nhận người tham gia vào thứ Hai, thứ Tư và thứ Sáu, từ 08:15 đến 10:45. Điểm tư vấn SenLam742 không tổ chức phiên tiếp nhận vào thứ Ba, thứ Năm, thứ Bảy hoặc Chủ nhật. Mỗi lượt tư vấn của SenLam742 kéo dài 20 phút và mỗi buổi nhận tối đa 12 lượt.
+
+Người muốn tham gia SenLam742 phải đăng ký trước 17:00 của ngày liền trước buổi tư vấn. Ví dụ, người tham gia buổi sáng thứ Tư cần hoàn tất đăng ký trước 17:00 thứ Ba. Mỗi người chỉ có một lượt đăng ký đang có hiệu lực. Nếu đăng ký trùng, hệ thống giữ lượt đăng ký được tạo sớm nhất.
+
+3. THAY ĐỔI LỊCH HẸN SENLAM742
+
+Để đổi lịch tại SenLam742, người tham gia cần cung cấp mã đăng ký cũ và chọn một buổi còn chỗ. Yêu cầu đổi lịch phải được gửi trước giờ hẹn ít nhất 6 giờ. Nếu còn dưới 6 giờ trước giờ hẹn, người tham gia phải hủy lượt hiện tại rồi đăng ký lại theo hạn đăng ký thông thường; không được giữ chỗ tự động.
+
+Người tham gia SenLam742 đến muộn hơn 10 phút so với giờ hẹn sẽ được chuyển sang danh sách chờ trong ngày. Việc chuyển sang danh sách chờ không bảo đảm có một lượt tư vấn mới. Nếu chưa được tiếp nhận khi buổi làm việc kết thúc lúc 10:45, người tham gia cần đăng ký một buổi khác.
+
+4. TÀI LIỆU VÀ THẺ HỖ TRỢ SENLAM742
+
+SenLam742 có hai loại thẻ hỗ trợ học tập. Thẻ Lá Xanh dành cho người mới, gồm bảng ghi chú ba cột: câu hỏi, thông tin tìm được và nguồn tham khảo. Thẻ Mây Trắng dành cho người quay lại, gồm bảng theo dõi các câu hỏi chưa được giải đáp. Một người có thể nhận cả hai loại thẻ nếu cần ôn lại cách ghi chú.
+
+Trong buổi SenLam742, người tham gia thực hành với tài liệu mẫu, đánh dấu thông tin chưa rõ và ghi lại số mục chứa câu trả lời. Tài liệu mẫu phải được trả về kệ B3 trước khi rời phòng C204. Người tham gia có thể giữ lại thẻ học tập của mình.
+
+5. QUY TẮC SỬ DỤNG THÔNG TIN SENLAM742
+
+Phiếu đăng ký SenLam742 chỉ gồm mã người tham gia, buổi đã chọn và mã đăng ký. Phiếu không thu thập tên thật, số điện thoại, địa chỉ nhà hoặc tình trạng bệnh. Không nhập thông tin cá nhân thật vào bài thực hành SenLam742.
+
+Dữ liệu đăng ký SenLam742 trong môi trường mô phỏng được xóa sau 7 ngày kể từ buổi đã đăng ký. Thống kê số lượt theo buổi được giữ lại ở dạng tổng hợp, không chứa mã người tham gia. Thẻ học tập bằng giấy do người tham gia tự quản lý.
+
+6. KÊNH PHẢN HỒI SENLAM742
+
+Người tham gia gửi góp ý về SenLam742 bằng phiếu giấy mã PH-SL742 và bỏ vào hộp màu tím tại quầy phía đông phòng C204. Ban điều phối mô phỏng tổng hợp phiếu góp ý vào 16:30 thứ Sáu hằng tuần. Nếu thứ Sáu không tổ chức thực hành, phiếu được tổng hợp ở buổi thực hành tiếp theo.
+
+Khi ghi góp ý cho SenLam742, người tham gia nên nêu rõ mục tài liệu chưa rõ, câu hỏi đã thử và điều cần bổ sung. Không ghi thông tin sức khỏe cá nhân hoặc yêu cầu tư vấn điều trị lên phiếu góp ý.

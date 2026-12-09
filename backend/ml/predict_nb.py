@@ -1,4 +1,4 @@
-"""Predict a medical abstract category with the saved Naive Bayes bundle."""
+"""Predict a Vietnamese health passage category with the saved NB bundle."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import pickle
 from pathlib import Path
 
 from ml.retrieval import predict_category
+from ml.corpus import require_vietnamese_model
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ def main() -> None:
     with args.model.open("rb") as handle:
         bundle = pickle.load(handle)
     try:
+        require_vietnamese_model(bundle)
         prediction = predict_category(bundle, text)
     except ValueError as exc:
         parser.error(str(exc))

@@ -6,12 +6,14 @@ from pathlib import Path
 
 from ml.build_search import load
 from ml.metrics import classification_metrics
+from ml.corpus import require_vietnamese_model
 
 
 def main():
     backend = Path(__file__).resolve().parents[1]
     with (backend / "artifacts" / "naive_bayes_model.pkl").open("rb") as stream:
         bundle = pickle.load(stream)
+    require_vietnamese_model(bundle)
     train, validation, test = (load(name) for name in ("train", "validation", "test"))
     counts = Counter(row["category"] for row in train + validation)
     majority = min(counts, key=lambda name: (-counts[name], name))

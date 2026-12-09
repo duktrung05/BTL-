@@ -1,15 +1,36 @@
 import json
 import base64
+import io
 import threading
 import unittest
+from unittest.mock import Mock, patch
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from server import make_handler
+from server import main, make_handler
 from service import SearchService
 from test_retrieval import fixture
+
+
+class ServerStartupTests(unittest.TestCase):
+    def test_redirected_windows_logs_support_vietnamese(self):
+        output = io.BytesIO()
+        errors = io.BytesIO()
+        with io.TextIOWrapper(output, encoding="cp1252") as stdout, io.TextIOWrapper(errors, encoding="cp1252") as stderr:
+            service = Mock()
+            service.metadata.return_value = {"documents": 7000}
+            http_server = Mock()
+            http_server.__enter__ = Mock(return_value=http_server)
+            http_server.__exit__ = Mock(return_value=False)
+            http_server.serve_forever.side_effect = KeyboardInterrupt
+            with patch("sys.stdout", stdout), patch("sys.stderr", stderr), patch("sys.argv", ["server", "--port", "0"]), patch("server.SearchService", return_value=service), patch("server.ThreadingHTTPServer", return_value=http_server):
+                main()
+                print("Lỗi truy vấn tiếng Việt", file=stderr, flush=True)
+            self.assertIn("7000 đoạn tiếng Việt", output.getvalue().decode("utf-8"))
+            self.assertIn("Lỗi truy vấn tiếng Việt", errors.getvalue().decode("utf-8"))
+            http_server.serve_forever.assert_called_once()
 
 
 class ServerTests(unittest.TestCase):

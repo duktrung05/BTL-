@@ -8,6 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 from ml.retrieval import SearchIndex
+from ml.corpus import require_vietnamese_documents
 
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -16,7 +17,9 @@ REPORTS = BACKEND / "reports"
 
 
 def load(split):
-    return [json.loads(line) for line in (DATA / f"{split}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in (DATA / f"{split}.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    require_vietnamese_documents(rows)
+    return rows
 
 
 def main():

@@ -1,38 +1,50 @@
 {
-  "created_at_utc": "2026-11-24T14:01:27.146439+00:00",
-  "majority_class": "Cardiovascular diseases",
+  "created_at_utc": "2026-12-02T15:59:27.178332+00:00",
+  "majority_class": "dinh-duong",
   "majority_baseline": {
-    "accuracy": 0.212465,
-    "macro_precision": 0.042493,
-    "macro_recall": 0.2,
-    "macro_f1": 0.070093,
-    "weighted_f1": 0.074462,
+    "accuracy": 0.142857,
+    "macro_precision": 0.020408,
+    "macro_recall": 0.142857,
+    "macro_f1": 0.035714,
+    "weighted_f1": 0.035714,
     "per_class": {
-      "Cardiovascular diseases": {
-        "precision": 0.212465,
+      "dinh-duong": {
+        "precision": 0.142857,
         "recall": 1.0,
-        "f1": 0.350467,
+        "f1": 0.25,
         "support": 150
       },
-      "Digestive system diseases": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0,
-        "support": 106
-      },
-      "General pathological conditions": {
+      "gioi_tinh": {
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0,
         "support": 150
       },
-      "Neoplasms": {
+      "khoe_dep": {
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0,
         "support": 150
       },
-      "Nervous system diseases": {
+      "me_va_be": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      },
+      "nguoi_cao_tuoi": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      },
+      "phong_benh_song_khoe": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 150
+      },
+      "tin_tuc_suc_khoe": {
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0,
@@ -45,10 +57,14 @@
         0,
         0,
         0,
+        0,
+        0,
         0
       ],
       [
-        106,
+        150,
+        0,
+        0,
         0,
         0,
         0,
@@ -59,6 +75,17 @@
         0,
         0,
         0,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0,
+        0,
+        0,
+        0,
         0
       ],
       [
@@ -66,10 +93,23 @@
         0,
         0,
         0,
+        0,
+        0,
         0
       ],
       [
         150,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0,
         0,
         0,
         0,
@@ -77,44 +117,58 @@
       ]
     ],
     "class_order": [
-      "Cardiovascular diseases",
-      "Digestive system diseases",
-      "General pathological conditions",
-      "Neoplasms",
-      "Nervous system diseases"
+      "dinh-duong",
+      "gioi_tinh",
+      "khoe_dep",
+      "me_va_be",
+      "nguoi_cao_tuoi",
+      "phong_benh_song_khoe",
+      "tin_tuc_suc_khoe"
     ],
-    "total": 706
+    "total": 1050
   },
   "one_error_per_class": [
     {
-      "id": "DOC_81d316e2e4cd",
-      "label": "Cardiovascular diseases",
-      "prediction": "General pathological conditions",
-      "title": "Posttachycardia T-wave changes."
+      "id": "VI_75517d3c3e748d672c2c578b",
+      "label": "dinh-duong",
+      "prediction": "khoe_dep",
+      "title": "Gan \u1ebfch c\u00f3 \u0103n \u0111\u01b0\u1ee3c kh\u00f4ng? Nh\u1eefng l\u01b0u \u00fd khi \u0103n th\u1ecbt \u1ebfch b\u1ea1n c\u1ea7n bi\u1ebft"
     },
     {
-      "id": "DOC_e7fe07e2ee4b",
-      "label": "Digestive system diseases",
-      "prediction": "General pathological conditions",
-      "title": "Abnormal membrane physical properties of red cells in McLeod syndrome."
+      "id": "VI_e36a3c10add5c0719e62bb11",
+      "label": "gioi_tinh",
+      "prediction": "tin_tuc_suc_khoe",
+      "title": "Ph\u01a1i nhi\u1ec5m HIV l\u00e0 g\u00ec. C\u00e1ch x\u1eed l\u00fd khi b\u1ecb ph\u01a1i nhi\u1ec5m HIV nh\u01b0 th\u1ebf n\u00e0o?."
     },
     {
-      "id": "DOC_f636dfb7ff54",
-      "label": "General pathological conditions",
-      "prediction": "Cardiovascular diseases",
-      "title": "Comparison of Delphin and BioMedicus pumps."
+      "id": "VI_557b60b38c1f82114edfb5bc",
+      "label": "khoe_dep",
+      "prediction": "phong_benh_song_khoe",
+      "title": "C\u00e1c lo\u1ea1i s\u00e2u r\u0103ng th\u01b0\u1eddng g\u1eb7p v\u00e0 c\u00e1ch \u0111i\u1ec1u tr\u1ecb."
     },
     {
-      "id": "DOC_7b73993814f4",
-      "label": "Neoplasms",
-      "prediction": "General pathological conditions",
-      "title": "Changing demographics in the United States."
+      "id": "VI_bd5b7ac32b2de49e48f393e7",
+      "label": "me_va_be",
+      "prediction": "dinh-duong",
+      "title": "B\u00e9 ch\u1eadm t\u0103ng c\u00e2n ph\u1ea3i l\u00e0m sao. 6 g\u1ee3i \u00fd cho m\u1eb9."
     },
     {
-      "id": "DOC_1105f73be6f6",
-      "label": "Nervous system diseases",
-      "prediction": "Cardiovascular diseases",
-      "title": "Ventilatory function as a predictor of fatal stroke."
+      "id": "VI_679e5c389433d03ff073169d",
+      "label": "nguoi_cao_tuoi",
+      "prediction": "phong_benh_song_khoe",
+      "title": "Bi\u1ec3u hi\u1ec7n d\u1ecb \u1ee9ng thu\u1ed1c ARV v\u00e0 nh\u1eefng t\u00e1c d\u1ee5ng ph\u1ee5 ph\u1ed5 bi\u1ebfn kh\u00e1c c\u1ee7a thu\u1ed1c"
+    },
+    {
+      "id": "VI_3b448880c16c508382d7a445",
+      "label": "phong_benh_song_khoe",
+      "prediction": "nguoi_cao_tuoi",
+      "title": "Nh\u1eefng b\u00e0i thu\u1ed1c cai nghi\u1ec7n ma t\u00fay theo y h\u1ecdc c\u1ed5 truy\u1ec1n"
+    },
+    {
+      "id": "VI_12415d811fa0e65724ca2631",
+      "label": "tin_tuc_suc_khoe",
+      "prediction": "dinh-duong",
+      "title": "Th\u1ef1c ph\u1ea9m b\u1ea9n l\u00e0 g\u00ec. M\u1ee9c \u0111\u1ed9 nguy hi\u1ec3m h\u1ee7y ho\u1ea1i c\u01a1 th\u1ec3 nh\u01b0 th\u1ebf n\u00e0o?."
     }
   ]
 }

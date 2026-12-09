@@ -14,6 +14,7 @@ from typing import Any
 
 from ml.metrics import classification_metrics
 from ml.simple_ml import MultinomialNaiveBayes, SparseTextVectorizer
+from ml.corpus import require_vietnamese_documents
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -31,7 +32,9 @@ FAMILIES = (
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    require_vietnamese_documents(rows)
+    return rows
 
 
 def write_confusion_matrix_svg(path: Path, matrix: list[list[int]], labels: list[str]) -> None:
@@ -179,7 +182,7 @@ def main() -> None:
     metadata = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": combined_rows[0].get("source"),
-        "language": combined_rows[0].get("language", "en"),
+        "language": "vi",
         "category_names": {row["category"]: row.get("category_name", row["category"]) for row in combined_rows},
         "implementation": "pure-python MultinomialNB (dependency-free reference implementation)",
         "selection_metric": "validation_macro_f1",

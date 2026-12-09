@@ -16,7 +16,7 @@ def fixture():
     vectorizer = SparseTextVectorizer(mode="tfidf", min_df=1)
     vectors = vectorizer.fit_transform(row["abstract"] for row in documents)
     classifier = MultinomialNaiveBayes(alpha=0.1).fit(vectors, [row["category"] for row in documents], len(vectorizer.vocabulary_))
-    bundle = {"vectorizer": vectorizer, "classifier": classifier, "metadata": {"test_metrics": {}}}
+    bundle = {"vectorizer": vectorizer, "classifier": classifier, "metadata": {"language": "vi", "test_metrics": {}}}
     return documents, bundle, SearchIndex(vectorizer, documents)
 
 

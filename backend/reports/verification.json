@@ -1,9 +1,11 @@
 {
-  "created_at_utc": "2026-12-02T06:53:21.302448+00:00",
+  "created_at_utc": "2026-12-02T15:52:18.529371+00:00",
   "source": "mtue29/vietnamese-medical-dataset",
   "native_vietnamese_queries": true,
+  "all_documents_and_model_vietnamese": true,
+  "unsupported_language_rejected_search_and_rag": true,
   "status": "PASS",
-  "python": "3.14.6",
+  "python": "3.11.9",
   "manifest_hashes_match": true,
   "documents": 7000,
   "nb_test_predictions_rechecked": 1050,

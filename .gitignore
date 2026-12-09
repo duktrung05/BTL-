@@ -17,14 +17,11 @@ backend/artifacts/*.pkl
 backend/artifacts/*.npz
 backend/artifacts/medfind_minilm/
 backend/reports/retrieval_review/*
-!backend/reports/retrieval_review/full_review_metrics.json
-!backend/reports/retrieval_review/review_by_query.csv
+!backend/reports/retrieval_review/metrics.json
 backend/reports/medfind_trace*.txt
 *.code-workspace
 backend/reports/demo_queries.json
 backend/reports/knn_test_queries.csv
 tmp/
-docs/
 
 backend/data/raw/*.manifest.json
-backend/reports/retrieval_review_vi/

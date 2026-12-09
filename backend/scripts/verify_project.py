@@ -23,9 +23,12 @@ from service import SearchService
 def main():
     data_dir = BACKEND / "data/processed"
     manifest = json.loads((data_dir / "dataset_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["language"] == "vi"
     for filename, expected in manifest["files"].items():
         assert hashlib.sha256((data_dir / filename).read_bytes()).hexdigest() == expected["sha256"], filename
     service = SearchService()
+    assert service.bundle["metadata"]["language"] == "vi"
+    assert all(row["language"] == "vi" for row in service.index.documents.values())
     assert len(service.index.documents) == manifest["total_records"]
     test = [json.loads(line) for line in (data_dir / "test.jsonl").read_text(encoding="utf-8").splitlines()]
     vectors = service.bundle["vectorizer"].transform(row["abstract"] for row in test)
@@ -70,6 +73,15 @@ def main():
     outputs = []
     try:
         assert get("/api/health")["application"] == "medfind"
+        for request in (
+            lambda: get("/api/search?" + urlencode({"q": "chăm sóc trẻ", "lang": "en"})),
+            lambda: post("/api/answer", {"q": "chăm sóc trẻ", "lang": "en"}),
+        ):
+            try:
+                request()
+                raise AssertionError("Expected unsupported language rejection")
+            except HTTPError as error:
+                assert error.code == 400
         for mode in service.metadata()["search_modes"]:
             for topic, query in examples:
                 response = get("/api/search?" + urlencode({"q": query, "k": 5, "mode": mode}))
@@ -111,6 +123,8 @@ def main():
     verification = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": manifest["source"], "native_vietnamese_queries": True,
+        "all_documents_and_model_vietnamese": True,
+        "unsupported_language_rejected_search_and_rag": True,
         "status": "PASS", "python": sys.version.split()[0],
         "manifest_hashes_match": True, "documents": len(service.index.documents),
         "nb_test_predictions_rechecked": len(test), "nb_metrics_match": True,

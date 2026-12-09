@@ -1,6 +1,6 @@
 # MedFind — Tra cứu kiến thức y khoa tiếng Việt
 
-MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset)
+MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn dữ liệu là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset).
 
 Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. Luồng RAG luôn trả nguồn để đối chiếu; mặc định tổng hợp trích xuất offline và có thể dùng LLM Ollama chạy cục bộ.
 
@@ -21,7 +21,7 @@ Mở <http://127.0.0.1:8000>. Lần chuẩn bị đầu tải khoảng 1,04 GB d
 - NB gợi ý **chuyên mục nguồn**, không chẩn đoán bệnh. Chỉ lọc chuyên mục khi người dùng chọn.
 - Đọc nội dung hoặc tìm tài liệu tương tự; hệ thống loại chính đoạn vừa chọn khỏi kết quả tương tự.
 - Chọn **Trả lời RAG** để truy xuất tối đa 8 nguồn, tổng hợp câu trả lời và mở lại từng citation.
-- Không gọi MyMemory cho kho tiếng Việt. API nhận `lang=auto` hoặc `lang=vi`; `lang=en` trả lỗi rõ ràng.
+- Truy vấn tiếng Việt được chuẩn hóa trực tiếp, không qua dịch thuật. API nhận `lang=auto` hoặc `lang=vi`; ngôn ngữ khác bị từ chối.
 - Chưa có chuyển truy vấn không dấu thành có dấu; nên nhập có dấu.
 
 ## Dữ liệu và cách chuyển đổi
@@ -67,7 +67,7 @@ KNN dùng cosine chính xác trên vector TF-IDF chuẩn hóa L2. Vocabulary/IDF
 
 Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experiments.json`, `nb_test_metrics.json`, `knn_metrics.json`, `verification.json`. Tỷ lệ cùng nhãn top-k chỉ là proxy, không phải độ liên quan do chuyên gia chấm. Kết quả NB trên đoạn đầy đủ cũng không đại diện trực tiếp cho truy vấn ngắn của người dùng.
 
-**Các PDF, tài liệu trong `docs/`, bộ nhãn `full_judgments.csv`, báo cáo `retrieval_review/` và các báo cáo cũ chưa được sinh lại thuộc thí nghiệm tiếng Anh trước đây. Không dùng số liệu đó để đánh giá kho tiếng Việt.**
+Các bước audit, huấn luyện, lập chỉ mục và backend chỉ chấp nhận tài liệu có `language=vi`. Model cũng phải có metadata `language=vi`; dữ liệu hoặc model thiếu nhãn ngôn ngữ bị từ chối để tránh nạp nhầm kho cũ. Xem [luồng hiện hành](docs/luong_du_lieu_tieng_viet.md).
 
 ## Kết quả chuyển dữ liệu ngày 02/12/2026
 
@@ -82,7 +82,7 @@ Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experim
 | KNN tỷ lệ cùng nhãn trung bình top 5 | 0,535238 |
 | KNN top 1 cùng nhãn | 0,555238 |
 
-Các chuyên mục: Dinh dưỡng; Giới tính và sinh sản; Khỏe đẹp; Mẹ và bé; Người cao tuổi; Phòng bệnh và sống khỏe; Tin tức sức khỏe. Đây là bài toán khác dữ liệu tiếng Anh cũ nên không so trực tiếp hai mức Accuracy. Chuyên mục “Phòng bệnh và sống khỏe” còn khó phân biệt (test F1 khoảng 0,397); gợi ý NB chỉ hỗ trợ định hướng, không tự giới hạn kết quả.
+Các chuyên mục: Dinh dưỡng; Giới tính và sinh sản; Khỏe đẹp; Mẹ và bé; Người cao tuổi; Phòng bệnh và sống khỏe; Tin tức sức khỏe. Chuyên mục “Phòng bệnh và sống khỏe” còn khó phân biệt (test F1 khoảng 0,397); gợi ý NB chỉ hỗ trợ định hướng, không tự giới hạn kết quả.
 
 ## Ngữ nghĩa và Hybrid (tùy chọn)
 
@@ -125,14 +125,14 @@ python -m server
 
 Backend chỉ cho LLM sử dụng context đã truy xuất và yêu cầu mỗi nhận định có citation dạng `[1]`. Câu trả lời vẫn chỉ mang tính tham khảo, không thay thế chẩn đoán hoặc tư vấn chuyên môn.
 
-Bộ truy vấn pilot tiếng Việt nằm ở `backend/data/evaluation/retrieval_queries_vi.json`. Sau khi build cả hai chỉ mục ngữ nghĩa:
+Bộ truy vấn pilot tiếng Việt nằm ở `backend/data/evaluation/retrieval_queries.json`. Sau khi build cả hai chỉ mục ngữ nghĩa:
 
 ```bash
 cd backend
 python -m ml.evaluate_search
 ```
 
-Kết quả được ghi vào `reports/retrieval_review_vi/`, không ghi đè thí nghiệm tiếng Anh. Đây là proxy theo đồng xuất hiện cụm từ, chưa có bộ chấm liên quan độc lập. Có thể chấm `review_pool.csv` rồi dùng `--judgments <file.csv>`; nhãn trỏ tới tài liệu không thuộc kho hiện hành bị từ chối.
+Kết quả được ghi vào `reports/retrieval_review/`. Đây là proxy theo đồng xuất hiện cụm từ, chưa có bộ chấm liên quan độc lập. Có thể chấm `review_pool.csv` rồi dùng `--judgments <file.csv>`; nhãn trỏ tới tài liệu không thuộc kho hiện hành bị từ chối.
 
 ## Kiểm tra và API
 
@@ -151,7 +151,7 @@ python scripts/verify_project.py
 - `POST /api/uploads` với JSON `{"filename":"note.txt","content_base64":"...","category":""}`
 - `DELETE /api/uploads/<upload_id>`
 
-`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. API trả `search_query` đã chuẩn hóa; trường `translation` và lựa chọn ngôn ngữ trên giao diện đã bỏ vì chỉ dùng tiếng Việt. `mode` gồm `keyword`, `semantic`, `hybrid` tùy các chỉ mục đã có. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
+`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. API trả `search_query` tiếng Việt đã chuẩn hóa. `mode` gồm `keyword`, `semantic`, `hybrid` tùy các chỉ mục đã có. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
 
 ## Cấu trúc chính
 
@@ -168,4 +168,4 @@ backend/server.py                     # HTTP API và frontend
 frontend/                             # giao diện tra cứu tiếng Việt
 ```
 
-Pipeline chỉ phục vụ kho tiếng Việt. Mã tải/xử lý dữ liệu tiếng Anh, bộ dịch MyMemory và script PDF gắn số liệu cũ đã được loại bỏ. `ml/query.py` xử lý truy vấn trực tiếp; `verify_project.py` kiểm chứng các chế độ khả dụng sau khi build xong chỉ mục.
+Pipeline chỉ phục vụ kho tiếng Việt. `ml/query.py` xử lý truy vấn trực tiếp; `verify_project.py` kiểm chứng các chế độ khả dụng sau khi build xong chỉ mục.

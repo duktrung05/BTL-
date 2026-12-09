@@ -27,12 +27,12 @@ class DenseStub:
 class HybridTests(unittest.TestCase):
     def setUp(self):
         self.rows = [
-            {"id": "a", "abstract": "trẻ ngủ", "title": "Heart attack", "category": "me_va_be"},
-            {"id": "b", "abstract": "trẻ khỏe", "title": "Heart disease", "category": "me_va_be"},
-            {"id": "c", "abstract": "ăn khỏe", "title": "Gut disease", "category": "dinh-duong"},
+            {"id": "a", "abstract": "trẻ ngủ", "title": "Giấc ngủ trẻ", "category": "me_va_be", "language": "vi"},
+            {"id": "b", "abstract": "trẻ khỏe", "title": "Sức khỏe trẻ", "category": "me_va_be", "language": "vi"},
+            {"id": "c", "abstract": "ăn khỏe", "title": "Ăn uống", "category": "dinh-duong", "language": "vi"},
         ]
         self.index = SearchIndex.build(self.rows, self.rows)
-        self.bundle = {"vectorizer": self.index.vectorizer, "classifier": self, "metadata": {}}
+        self.bundle = {"vectorizer": self.index.vectorizer, "classifier": self, "metadata": {"language": "vi"}}
 
     def predict_proba(self, vectors):
         return [{"me_va_be": 1.0} for _ in vectors]

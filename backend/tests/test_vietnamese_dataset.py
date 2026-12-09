@@ -3,6 +3,8 @@ import json
 import unicodedata
 import unittest
 from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from ml.simple_ml import SparseTextVectorizer, MultinomialNaiveBayes
@@ -10,6 +12,7 @@ from ml.retrieval import SearchIndex
 from ml.query import prepare_query
 from scripts.prepare_vietnamese import collect, convert_record, fingerprint, split_and_sample
 from service import SearchService
+from test_retrieval import fixture
 
 
 def triplet(title='Chăm sóc sức khỏe gia đình', text=None, category='phong_benh_song_khoe/kien_thuc_y_khoa', section=1):
@@ -20,6 +23,37 @@ def triplet(title='Chăm sóc sức khỏe gia đình', text=None, category='pho
 
 
 class VietnameseDatasetTests(unittest.TestCase):
+    def test_service_rejects_legacy_and_mixed_indexes(self):
+        for language in (None, 'en'):
+            rows, bundle, _ = fixture()
+            # Put the invalid document last: checking only the first misses mixed data.
+            if language is None:
+                rows[-1].pop('language')
+            else:
+                rows[-1]['language'] = language
+            index = SearchIndex(bundle['vectorizer'], rows)
+            with self.subTest(language=language), self.assertRaises(ValueError):
+                SearchService(bundle, index)
+
+    def test_service_rejects_legacy_models(self):
+        for metadata in ({}, {'language': 'en'}):
+            _, bundle, index = fixture()
+            bundle['metadata'] = metadata
+            with self.subTest(metadata=metadata), self.assertRaises(ValueError):
+                SearchService(bundle, index)
+
+    def test_training_indexing_and_audit_reject_legacy_data(self):
+        from ml import build_search, train_nb
+        from scripts import audit_dataset
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'train.jsonl'
+            path.write_text(json.dumps({'id': 'old', 'abstract': 'Legacy document'}), encoding='utf-8')
+            for loader in (train_nb.load_jsonl, audit_dataset.load_jsonl):
+                with self.subTest(loader=loader.__module__), self.assertRaises(ValueError):
+                    loader(path)
+            with patch.object(build_search, 'DATA', Path(directory)), self.assertRaises(ValueError):
+                build_search.load('train')
+
     def test_unicode_tokens_preserve_accents_and_normalize(self):
         vectorizer = SparseTextVectorizer(min_df=1, ngram_range=(1, 2))
         composed = 'điều trị tăng huyết áp ở trẻ'
@@ -92,7 +126,7 @@ class VietnameseDatasetTests(unittest.TestCase):
         vectorizer = SparseTextVectorizer(min_df=1)
         vectors = vectorizer.fit_transform(row['abstract'] for row in rows)
         classifier = MultinomialNaiveBayes().fit(vectors, [row['category'] for row in rows], len(vectorizer.vocabulary_))
-        bundle = {'vectorizer': vectorizer, 'classifier': classifier, 'metadata': {'category_names': {r['category']: r['category_name'] for r in rows}}}
+        bundle = {'vectorizer': vectorizer, 'classifier': classifier, 'metadata': {'language': 'vi', 'category_names': {r['category']: r['category_name'] for r in rows}}}
         service = SearchService(bundle, SearchIndex(vectorizer, rows))
         with patch('urllib.request.urlopen', side_effect=AssertionError('Network forbidden')):
             result = service.search('chăm sóc trẻ sơ sinh', category='me_va_be')

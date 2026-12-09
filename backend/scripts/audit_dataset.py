@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import statistics
+import sys
 import unicodedata
 from html import escape
 from collections import Counter, defaultdict
@@ -14,6 +15,8 @@ from typing import Any
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND_DIR))
+from ml.corpus import require_vietnamese_documents
 DATA_DIR = BACKEND_DIR / "data" / "processed"
 REPORT_DIR = BACKEND_DIR / "reports"
 SPLITS = ("train", "validation", "test")
@@ -21,14 +24,13 @@ TOKEN = re.compile(r"[^\W\d_][\w'-]*", re.UNICODE)
 NON_ALNUM = re.compile(r"[\W_]+", re.UNICODE)
 STOP_WORDS = {
     "và", "của", "là", "có", "cho", "trong", "các", "những", "với", "được", "một", "để", "khi", "nên", "bạn", "này", "cũng", "về", "từ", "đến",
-    "the", "and", "of", "in", "to", "a", "with", "for", "was", "were", "is", "are",
-    "that", "this", "by", "on", "as", "from", "at", "an", "be", "or", "we", "patients",
-    "study", "results", "which", "between", "have", "has", "had", "not", "but", "these",
 }
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    require_vietnamese_documents(rows)
+    return rows
 
 
 def sha256_file(path: Path) -> str:
@@ -40,7 +42,7 @@ def sha256_file(path: Path) -> str:
 
 
 def content_fingerprint(record: dict[str, Any]) -> str:
-    value = unicodedata.normalize("NFC", record["abstract"] if record.get("source_group") else f"{record['title']} {record['abstract']}").lower()
+    value = unicodedata.normalize("NFC", record["abstract"]).lower()
     canonical = NON_ALNUM.sub(" ", value).strip()
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
@@ -97,7 +99,7 @@ def main() -> None:
     lengths_by_category: dict[str, list[int]] = defaultdict(list)
     terms_by_category: dict[str, Counter] = defaultdict(Counter)
 
-    required = {"id", "title", "abstract", "category", "split"}
+    required = {"id", "title", "abstract", "category", "split", "language", "source_group"}
     for split, records in records_by_split.items():
         split_counts[split] = Counter()
         for row_number, record in enumerate(records, start=1):
@@ -145,7 +147,7 @@ def main() -> None:
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": first_record.get("source"),
         "source_revision": first_record.get("source_revision"),
-        "language": first_record.get("language", "en"),
+        "language": "vi",
         "category_names": {row["category"]: row.get("category_name", row["category"]) for row in records_by_split["train"]},
         "source_url": first_record.get("url"),
         "license": first_record.get("license"),

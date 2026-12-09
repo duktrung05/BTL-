@@ -14,6 +14,7 @@ from ml.retrieval import NoKnownTerms, SearchIndex, predict_category
 from ml.simple_ml import SparseTextVectorizer
 from ml.semantic import DenseIndex, MiniLM, corpus_signature
 from ml.query import prepare_query
+from ml.corpus import require_vietnamese_documents, require_vietnamese_model
 from ml.rag import DISCLAIMER, RAGGenerator, build_evidence
 from ml.ingestion import UploadedDenseIndex, UploadedStore
 
@@ -75,11 +76,8 @@ class SearchService:
                     except (OSError, ImportError, ValueError, KeyError, RuntimeError) as exc:
                         logging.warning("Dense search is unavailable: %s", exc)
         self.language = "vi"
-        source = next(iter(index.documents.values()), {})
-        if source.get("language", "vi") != "vi":
-            raise ValueError("Chỉ mục cũ không phải tiếng Việt. Hãy chạy lại run_pipeline.py.")
-        if bundle.get("metadata", {}).get("language", self.language) != self.language:
-            raise ValueError("Model và chỉ mục khác ngôn ngữ. Hãy chạy lại run_pipeline.py.")
+        require_vietnamese_documents(list(index.documents.values()))
+        require_vietnamese_model(bundle)
         self.bundle = bundle
         self.index = index
         self.dense_index = dense_index

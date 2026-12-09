@@ -17,8 +17,8 @@ from service import RRF_DEPTH, fuse
 
 
 BACKEND = Path(__file__).resolve().parents[1]
-QUERIES = BACKEND / "data" / "evaluation" / "retrieval_queries_vi.json"
-OUTPUT = BACKEND / "reports" / "retrieval_review_vi"
+QUERIES = BACKEND / "data" / "evaluation" / "retrieval_queries.json"
+OUTPUT = BACKEND / "reports" / "retrieval_review"
 METHODS = ("keyword", "keyword_bigram", "keyword_split_hyphens", "semantic_full", "semantic_chunks", "hybrid")
 
 

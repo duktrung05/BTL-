@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-02T03:50:23.867047+00:00",
+  "created_at_utc": "2026-12-02T15:37:52.731778+00:00",
   "algorithm": "Exact KNN, L2 TF-IDF, cosine similarity, k=5",
   "fit_and_reference_splits": [
     "train",
@@ -9,7 +9,7 @@
   "test_queries": 1050,
   "same_label_at_5": 0.535238,
   "top1_same_label_rate": 0.555238,
-  "mean_latency_ms": 40.575,
+  "mean_latency_ms": 62.09,
   "interpretation": "Source-label agreement proxy; not human-judged topical relevance or clinical validation.",
   "per_category": {
     "dinh-duong": {
