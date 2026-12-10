@@ -9,7 +9,7 @@ let ragMode = 'keyword';
 const modeNames = {keyword: 'Từ khóa', semantic: 'Ngữ nghĩa', hybrid: 'Hybrid'};
 const modeNotes = {
   keyword: 'Xếp hạng theo cosine giữa các vector TF-IDF.',
-  semantic: 'Xếp hạng nội dung theo cosine của phần phù hợp nhất.',
+  semantic: 'Xếp hạng theo ngữ nghĩa và mức khớp cụm từ quan trọng trong tiêu đề, đoạn liên quan.',
   hybrid: 'Xếp hạng bằng RRF, dựa trên thứ hạng của kết quả trong hai cách tìm.'
 };
 
@@ -52,8 +52,9 @@ function render(data, similar = false) {
     const card = element('article', 'result-card');
     const top = element('div', 'card-top');
     const hybrid = data.mode === 'hybrid';
-    const score = element('span', 'score', hybrid ? 'RRF ' : 'Cosine ');
-    score.append(element('strong', '', (hybrid ? result.rrf_score : result.similarity).toFixed(hybrid ? 4 : 3)));
+    const semanticRank = data.mode === 'semantic' && result.relevance_score !== undefined;
+    const score = element('span', 'score', hybrid ? 'RRF ' : (semanticRank ? 'Xếp hạng ' : 'Cosine '));
+    score.append(element('strong', '', (hybrid ? result.rrf_score : (semanticRank ? result.relevance_score : result.similarity)).toFixed(hybrid ? 4 : 3)));
     const tag = element('span', 'tag', result.category_vi);
     if (result.origin === 'upload') tag.append(element('span', 'upload-badge', 'Tải lên'));
     top.append(tag, score);

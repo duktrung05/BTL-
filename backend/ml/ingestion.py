@@ -163,18 +163,20 @@ class UploadedDenseIndex:
         self.spans = spans
         self.vectors = self.np.concatenate(batches) if batches else self.np.empty((0, 384), dtype=self.np.float32)
 
-    def search(self, text, k=5, category=None, exclude_id=None):
+    def search(self, text, k=5, category=None, exclude_id=None, *, allowed_ids=None, query_vector=None):
         from ml.retrieval import SearchIndex
 
         SearchIndex.validate(text, k, category, self.sparse_index.category_names)
-        query = self.encoder.encode([text])[0]
+        query = self.encoder.encode([text])[0] if query_vector is None else query_vector
         scores = self.vectors @ query
         order = self.np.argsort(-scores, kind="stable")
         accepted, results = set(), []
         for position in order:
             identifier = self.ids[int(position)]
             row = self.sparse_index.documents[identifier]
-            if identifier in accepted or identifier == exclude_id or (category and row["category"] != category):
+            if (identifier in accepted or identifier == exclude_id
+                    or (allowed_ids is not None and identifier not in allowed_ids)
+                    or (category and row["category"] != category)):
                 continue
             score = float(scores[position])
             if score <= 0:

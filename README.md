@@ -88,6 +88,8 @@ Các chuyên mục: Dinh dưỡng; Giới tính và sinh sản; Khỏe đẹp; M
 
 Chế độ ngữ nghĩa dùng [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), phiên bản ONNX AVX2 được ghim revision và SHA-256. Mô hình dùng mean pooling, vector 384 chiều; giới hạn mỗi đầu vào 128 token. Hybrid gộp top 20 mỗi nhánh theo RRF, hằng số 60. Chỉ mục cũ khác corpus/model revision bị từ chối.
 
+Khi tìm ngữ nghĩa, hệ thống lấy thêm ứng viên từ chỉ mục từ khóa, chấm điểm ngữ nghĩa cho các ứng viên này rồi xếp lại theo mức khớp thuật ngữ và cụm từ trong tiêu đề/đoạn liên quan. Điểm “Xếp hạng” trên giao diện là điểm tổng hợp, không phải xác suất hay cosine thuần. Cách này giúp truy vấn triệu chứng có cụm quan trọng như “bong gân chân” không bị các bài chỉ trùng “chân” lấn át; chất lượng vẫn phụ thuộc dữ liệu và chưa có đánh giá độ liên quan do chuyên gia chấm.
+
 ```bash
 python -m venv .venv
 # Linux/macOS:

@@ -5,6 +5,7 @@ import logging
 import pickle
 import base64
 import binascii
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
@@ -25,6 +26,24 @@ DEMO_GEOMETRY = "chunks"
 RRF_CONSTANT = 60
 RRF_DEPTH = 20
 UPLOADS = BACKEND / "data" / "uploads" / "documents.jsonl"
+QUERY_FILLERS = {"tôi", "mình", "em", "bị", "ở", "là", "có", "cho", "về", "và", "như", "thế", "nào", "gì", "của", "cần", "cách", "bao", "lâu", "thì", "khỏi", "không", "sao", "được", "khi"}
+
+
+def semantic_relevance(query, result, document):
+    """Keep clinical phrases visible when a general embedding misses their meaning."""
+    words = [word for word in re.findall(r"\w+", query.casefold()) if word not in QUERY_FILLERS]
+    if not words:
+        return result["similarity"]
+    title = re.findall(r"\w+", document["title"].casefold())
+    passage = re.findall(r"\w+", result.get("match", {}).get("text", "").casefold())
+    title_terms, passage_terms = set(title), set(passage)
+    distinct = set(words)
+    title_coverage = len(distinct & title_terms) / len(distinct)
+    passage_coverage = len(distinct & passage_terms) / len(distinct)
+    pairs = list(zip(words, words[1:]))
+    title_pairs = set(zip(title, title[1:]))
+    phrase_coverage = sum(pair in title_pairs for pair in pairs) / len(pairs) if pairs else 0
+    return result["similarity"] + 0.35 * title_coverage + 0.15 * passage_coverage + 0.3 * phrase_coverage
 
 
 class SearchModeUnavailable(RuntimeError):
@@ -133,11 +152,32 @@ class SearchService:
         return self._merge_ranked(groups, k)
 
     def _semantic_search(self, text, k, category, exclude_id):
-        base = self.dense_index.search(text, k=k, category=category, exclude_id=exclude_id)
-        if self.upload_dense_index is None:
-            return base
-        uploaded = self.upload_dense_index.search(text, k=k, category=category, exclude_id=exclude_id)
-        return self._merge_ranked((base, uploaded), k)
+        # Existing test doubles expose search only; production indexes share an encoder.
+        if not hasattr(self.dense_index, "encoder"):
+            return self.dense_index.search(text, k=k, category=category, exclude_id=exclude_id)
+        vector = self.dense_index.encoder.encode([text])[0]
+        base = self.dense_index.rank(vector, RRF_DEPTH, category, exclude_id)
+        uploaded = self.upload_dense_index.search(text, k=RRF_DEPTH, category=category,
+                                                  exclude_id=exclude_id, query_vector=vector) if self.upload_dense_index else []
+        for sparse, dense in ((self.index, self.dense_index), (self.upload_index, self.upload_dense_index)):
+            if sparse is None or dense is None:
+                continue
+            try:
+                identifiers = {row["id"] for row in sparse.search(text, k=RRF_DEPTH, category=category,
+                                                                     exclude_id=exclude_id)}
+            except NoKnownTerms:
+                continue
+            if not identifiers:
+                continue
+            if dense is self.dense_index:
+                base.extend(dense.rank(vector, RRF_DEPTH, category, exclude_id, allowed_ids=identifiers))
+            else:
+                uploaded.extend(dense.search(text, k=RRF_DEPTH, category=category,
+                                             exclude_id=exclude_id, allowed_ids=identifiers, query_vector=vector))
+        candidates = self._merge_ranked((base, uploaded), RRF_DEPTH * 4)
+        for row in candidates:
+            row["relevance_score"] = round(semantic_relevance(text, row, self._documents[row["id"]]), 6)
+        return sorted(candidates, key=lambda row: (-row["relevance_score"], row["id"]))[:k]
 
     def metadata(self):
         source = next(iter(self.index.documents.values()), {})
