@@ -1,0 +1,19 @@
+HEN PHẾ QUẢN
+Mã tài liệu kiểm thử: MED13-HEN
+Nhãn hồ sơ thử nghiệm: M13-HO-HAP
+Bộ MEDRAG-VI-20261213, phiên bản 1.0 — biên soạn ngày 13/12/2026.
+Mã và nhãn trên là thông tin kiểm thử, không phải mã bệnh hoặc mã hướng dẫn chuyên môn.
+
+[HEN-1] Khái niệm
+Hen phế quản, còn gọi là hen suyễn, là bệnh phổi mạn tính không lây. Đường thở viêm và co hẹp gây khó thở.
+
+[HEN-2] Biểu hiện và yếu tố khởi phát
+Ho, khò khè, khó thở và nặng ngực có thể xuất hiện từng đợt, thường nặng hơn ban đêm hoặc khi vận động. Bụi, khói và phấn hoa có thể khởi phát triệu chứng.
+
+[HEN-3] Kiểm soát
+Thuốc giãn phế quản giúp mở đường thở; corticosteroid dạng hít giảm viêm. Điều trị cần kế hoạch phù hợp do nhân viên y tế hướng dẫn.
+
+Nguồn tham khảo: WHO — Asthma
+https://www.who.int/news-room/fact-sheets/detail/asthma
+Ngày đối chiếu nguồn: 13/12/2026.
+Bản tóm lược tiếng Việt phục vụ kiểm thử RAG, không thay thế đánh giá y tế cá nhân.

@@ -13,10 +13,12 @@ from time import perf_counter
 from ml.retrieval import NoKnownTerms, SearchIndex, predict_category
 from ml.simple_ml import SparseTextVectorizer
 from ml.semantic import DenseIndex, MiniLM, corpus_signature
-from ml.query import prepare_query
+from ml.query import prepare_query, QueryAnalyzer
+from ml.query_purpose import QueryPurposeClassifier
 from ml.corpus import require_vietnamese_documents, require_vietnamese_model
 from ml.rag import DISCLAIMER, RAGGenerator, build_evidence
 from ml.ingestion import UploadedDenseIndex, UploadedStore
+from ml.focus import FocusRanker
 
 
 BACKEND = Path(__file__).resolve().parent
@@ -41,6 +43,8 @@ def fuse(keyword, semantic, k):
             item["rrf_score"] += 1 / (RRF_CONSTANT + rank)
             if "match" in row:
                 item["match"] = row["match"]
+            if mode == "semantic":
+                item["semantic_similarity"] = row["similarity"]
     ranked = sorted(hits.values(), key=lambda row: (-row["rrf_score"], row["id"]))[:k]
     for row in ranked:
         row["rrf_score"] = round(row["rrf_score"], 8)
@@ -106,6 +110,9 @@ class SearchService:
         self.upload_index = upload_index
         self.upload_dense_index = upload_dense_index
         self._documents = {**self.index.documents, **({} if upload_index is None else upload_index.documents)}
+        self.focus_ranker = FocusRanker(self._documents)
+        self.query_analyzer = QueryAnalyzer(self._documents)
+        self.purpose_classifier = QueryPurposeClassifier(self._documents)
 
     @staticmethod
     def _merge_ranked(groups, k, score="similarity"):
@@ -117,13 +124,13 @@ class SearchService:
                     merged[row["id"]] = row
         return sorted(merged.values(), key=lambda row: (-row.get(score, 0), row["id"]))[:k]
 
-    def _keyword_search(self, text, k, category, exclude_id):
+    def _keyword_search(self, text, k, category, exclude_id, allowed_ids=None):
         groups = []
         for index in (self.index, self.upload_index):
             if index is None:
                 continue
             try:
-                groups.append(index.search(text, k=k, category=category, exclude_id=exclude_id))
+                groups.append(index.search(text, k=k, category=category, exclude_id=exclude_id, allowed_ids=allowed_ids))
             except NoKnownTerms:
                 pass
         if not groups:
@@ -136,6 +143,35 @@ class SearchService:
             return base
         uploaded = self.upload_dense_index.search(text, k=k, category=category, exclude_id=exclude_id)
         return self._merge_ranked((base, uploaded), k)
+
+    def _focused_semantic_search(self, text, category, exclude_id, expand=False, allowed_ids=None):
+        groups = []
+        vector = None
+        for index in (self.dense_index, self.upload_dense_index):
+            if index is None:
+                continue
+            if isinstance(index, (DenseIndex, UploadedDenseIndex)):
+                if vector is None:
+                    vector = self.dense_index.encoder.encode([text])[0]
+                groups.append(index.rank(vector, 100, category, exclude_id, allowed_ids=allowed_ids))
+            else:
+                group = index.search(text, k=RRF_DEPTH, category=category, exclude_id=exclude_id)
+                groups.append([row for row in group if allowed_ids is None or row['id'] in allowed_ids])
+        ranked = groups[0] if len(groups) == 1 else self._merge_ranked(groups, 100)
+        if not expand:
+            return ranked
+        # Retrieve exact topic candidates even when they fall below the dense top 20.
+        ids = set(self.focus_ranker.candidates(text, category, exclude_id))
+        if allowed_ids is not None:
+            ids &= allowed_ids
+        expanded = False
+        for index in (self.dense_index, self.upload_dense_index):
+            if index is None or not isinstance(index, (DenseIndex, UploadedDenseIndex)):
+                continue
+            ranked += index.search(text, k=RRF_DEPTH, category=category,
+                                   exclude_id=exclude_id, allowed_ids=ids)
+            expanded = True
+        return self._merge_ranked((ranked,), len(ranked)) if expanded else ranked
 
     def metadata(self):
         source = next(iter(self.index.documents.values()), {})
@@ -176,19 +212,54 @@ class SearchService:
         if mode != "keyword" and self.dense_index is None:
             raise SearchModeUnavailable("Chưa có chỉ mục ngữ nghĩa. Có thể dùng chế độ Từ khóa.")
         started = perf_counter()
-        search_query = prepare_query(query, language)
+        normalized = prepare_query(query, language)
+        analysis = self.query_analyzer.analyze(normalized)
+        purpose = self.purpose_classifier.classify(normalized, analysis)
+        search_query = normalized
+        retrieval_query = analysis['retrieval_query']
+        allowed_ids = self.focus_ranker.allowed_ids(analysis)
         SearchIndex.validate(search_query, k, category, self.index.category_names)
-        if mode == "keyword":
-            results = self._keyword_search(search_query, k, category, exclude_id)
+        context_scores = self.focus_ranker.context_support(
+            self.focus_ranker.context_phrases(analysis), allowed_ids or ())
+
+        def with_context(retrieve):
+            candidates = retrieve(allowed_ids)
+            missing = context_scores.keys() - {row['id'] for row in candidates}
+            if missing:
+                extra = retrieve(missing)
+                return self._merge_ranked((candidates, extra), len(candidates) + len(extra))
+            return candidates
+
+        def keyword_candidates():
+            return with_context(lambda scope: self._keyword_search(
+                retrieval_query, RRF_DEPTH, category, exclude_id, scope))
+
+        def semantic_candidates(expand=False):
+            candidates = with_context(lambda scope: self._focused_semantic_search(
+                retrieval_query, category, exclude_id, expand=expand, allowed_ids=scope))
+            if retrieval_query != normalized:
+                original = self._focused_semantic_search(normalized, category, exclude_id, allowed_ids=allowed_ids)
+                candidates = self._merge_ranked((candidates, original), len(candidates) + len(original))
+            return candidates
+
+        def rerank(candidates):
+            return self.focus_ranker.rerank(retrieval_query, candidates, k, analysis=analysis,
+                                            context_scores=context_scores)
+
+        if allowed_ids == set():
+            results = []
+        elif mode == "keyword":
+            candidates = keyword_candidates()
+            results = rerank(candidates) if analysis['primary_keys'] else candidates[:k]
         elif mode == "semantic":
-            results = self._semantic_search(search_query, k, category, exclude_id)
+            results = rerank(semantic_candidates())
         else:
             try:
-                keyword = self._keyword_search(search_query, RRF_DEPTH, category, exclude_id)
+                keyword = keyword_candidates()
             except NoKnownTerms:
                 keyword = []
-            semantic = self._semantic_search(search_query, RRF_DEPTH, category, exclude_id)
-            results = fuse(keyword, semantic, k)
+            semantic = semantic_candidates(expand=True)
+            results = rerank(fuse(keyword, semantic, len(keyword) + len(semantic)))
         try:
             prediction = predict_category(self.bundle, search_query)
         except ValueError:
@@ -196,6 +267,9 @@ class SearchService:
         return {
             "query": query, "prediction": prediction, "results": results,
             "search_query": search_query, "mode": mode,
+            "query_analysis": analysis,
+            "query_purpose": purpose,
+            "retrieval_query": retrieval_query,
             "count": len(results), "category_filter": category,
             "elapsed_ms": round((perf_counter() - started) * 1000, 2),
         }

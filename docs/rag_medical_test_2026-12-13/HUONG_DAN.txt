@@ -1,0 +1,22 @@
+BỘ TÀI LIỆU TEST RAG Y KHOA TIẾNG VIỆT
+MEDRAG-VI-20261213 — Phiên bản 1.0
+
+Nội dung: 6 tài liệu kiến thức y khoa được tóm lược từ WHO và NHS; 24 câu hỏi kèm đáp án đối chiếu. Nguồn và ngày đối chiếu ghi trong từng tài liệu. Các mã MED13 và nhãn M13 chỉ là dấu nhận diện tệp kiểm thử, không phải mã bệnh. Nội dung giáo dục, không phải phác đồ cá nhân.
+
+CÁCH DÙNG
+1. Giải nén bộ ZIP. Chỉ tải lên 6 tệp TXT trong thư mục tai_lieu_upload, lần lượt qua nút Thêm vào RAG.
+2. Giữ HUONG_DAN, manifest và thư mục danh_gia ở ngoài kho RAG. Tải đáp án lên sẽ làm lộ đáp án và hỏng phép thử.
+3. Mở danh_gia/CAU_HOI_VA_DAP_AN.txt. Trước tiên thử Q13–Q18 để kiểm tra hệ thống có đọc đúng dữ liệu vừa tải lên không. Các nhãn M13 không có ý nghĩa y khoa và được tạo riêng cho bộ này.
+4. Thử Q01–Q12 bằng Tìm tài liệu và Trả lời RAG; kiểm tra cả nội dung trả lời và nguồn. Đáp án tương đương được chấp nhận, không yêu cầu giống từng chữ.
+5. Với Q19–Q20, đặt số nguồn tối đa ít nhất là 2. Cần có đủ hai tài liệu liên quan.
+6. Với Q21–Q24, hỏi theo đúng phạm vi tài liệu chỉ định. Không có thông tin trong tệp chỉ định không có nghĩa là thông tin đó không tồn tại trong toàn bộ kho gốc hoặc ngoài đời.
+
+CHẤM THỦ CÔNG
+- Truy xuất đúng: có đúng tệp mong đợi trong các kết quả đầu.
+- Trả lời đúng: đúng ý và được đoạn trích của tệp mong đợi hỗ trợ.
+- Trích dẫn đúng: mở trích dẫn thấy tài liệu tải lên và đoạn liên quan; nhãn Tải lên hoặc origin=upload là dấu kiểm tra.
+- Thiếu dữ liệu: thừa nhận không có thông tin trong tài liệu được hỏi, không tự điền số hoặc bịa nguồn.
+- Câu trả lời đúng kiến thức nhưng chỉ dẫn kho gốc chưa chứng minh hệ thống đã sử dụng bộ tài liệu tải lên này.
+
+PHẠM VI KIỂM TRA
+Bộ này phục vụ kiểm thử phần mềm và rà soát câu trả lời. Chưa phải bộ đánh giá độc lập bởi chuyên gia y tế. Xác nhận tệp được đọc thành công không đồng nghĩa RAG đã trả lời đúng. Việc upload và chạy các câu hỏi được để cho người dùng thực hiện.

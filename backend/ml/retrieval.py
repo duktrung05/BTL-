@@ -20,11 +20,19 @@ def predict_category(bundle, text):
         raise ValueError("Không nhận ra từ phù hợp. Hãy nhập mô tả y khoa phù hợp với ngôn ngữ của kho tài liệu.")
     probabilities = bundle["classifier"].predict_proba(vectors)[0]
     category = max(probabilities, key=probabilities.get)
+    ranked = sorted(probabilities.items(), key=lambda item: (-item[1], item[0]))
+    margin = ranked[0][1] - ranked[1][1] if len(ranked) > 1 else ranked[0][1]
+    # Display gate only: these are uncalibrated model scores, not a guarantee.
+    confident = probabilities[category] >= .65 and margin >= .20
     return {
         "category": category,
         "category_vi": bundle.get("metadata", {}).get("category_names", {}).get(category, category),
         "probability": probabilities[category],
         "probabilities": probabilities,
+        "label_type": "source_editorial_category",
+        "suggestion_status": "candidate" if confident else "uncertain",
+        "allow_quick_filter": confident,
+        "score_margin": margin,
     }
 
 
@@ -66,7 +74,7 @@ class SearchIndex:
         if category and category not in categories:
             raise ValueError("Chuyên mục không hợp lệ.")
 
-    def search(self, text, k=5, category=None, exclude_id=None):
+    def search(self, text, k=5, category=None, exclude_id=None, *, allowed_ids=None):
         self.validate(text, k, category, self.category_names)
         query = normalize(self.vectorizer.transform([text])[0])
         if not query:
@@ -75,6 +83,8 @@ class SearchIndex:
         for feature, weight in query.items():
             for doc_id, document_weight in self.postings.get(feature, ()):
                 if doc_id == exclude_id:
+                    continue
+                if allowed_ids is not None and doc_id not in allowed_ids:
                     continue
                 if category and self.documents[doc_id]["category"] != category:
                     continue

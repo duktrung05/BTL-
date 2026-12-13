@@ -9,8 +9,8 @@ let ragMode = 'keyword';
 const modeNames = {keyword: 'Từ khóa', semantic: 'Ngữ nghĩa', hybrid: 'Hybrid'};
 const modeNotes = {
   keyword: 'Xếp hạng theo cosine giữa các vector TF-IDF.',
-  semantic: 'Xếp hạng nội dung theo cosine của phần phù hợp nhất.',
-  hybrid: 'Xếp hạng bằng RRF, dựa trên thứ hạng của kết quả trong hai cách tìm.'
+  semantic: 'Ưu tiên nội dung và tiêu đề bám sát chủ đề bạn hỏi, kết hợp độ tương đồng ngữ nghĩa.',
+  hybrid: 'Kết hợp tìm từ khóa và ngữ nghĩa, sau đó ưu tiên tài liệu bám sát chủ đề bạn hỏi.'
 };
 
 function element(tag, className, text) {
@@ -35,26 +35,59 @@ function message(text, error = false) {
 function render(data, similar = false) {
   $('search-output').hidden = false;
   $('suggestion').replaceChildren();
-  if (data.prediction) {
+  if (data.prediction || data.query_purpose) {
     const info = element('div');
-    info.append(element('span', '', 'Chủ đề tài liệu được gợi ý: '), element('strong', '', data.prediction.category_vi));
-    info.append(element('small', '', `Naive Bayes · điểm mô hình ${(data.prediction.probability * 100).toFixed(1)}% · bạn có thể tìm trên tất cả nhóm`));
-    const filter = element('button', '', 'Tìm trong nhóm này →');
-    filter.type = 'button';
-    filter.onclick = () => { $('category').value = data.prediction.category; runSearch(); };
-    $('suggestion').append(info, filter);
+    if (data.query_purpose) {
+      info.append(element('span', '', 'Mục đích tra cứu: '), element('strong', '', data.query_purpose.label));
+    }
+    if (data.prediction) {
+      const p = data.prediction;
+      const status = p.suggestion_status === 'uncertain' ? 'Chưa đủ rõ; ' : '';
+      info.append(element('small', '', `${status}NB ước lượng chuyên mục nguồn: ${p.category_vi} · điểm ${(p.probability * 100).toFixed(1)}%. Chuyên mục nguồn không phân loại bệnh/làm đẹp.`));
+      if (p.allow_quick_filter) {
+        const filter = element('button', '', `Lọc chuyên mục nguồn: ${p.category_vi} →`);
+        filter.type = 'button';
+        filter.onclick = () => { $('category').value = p.category; runSearch(); };
+        $('suggestion').append(filter);
+      }
+    }
+    $('suggestion').prepend(info);
     $('suggestion').hidden = false;
   } else $('suggestion').hidden = true;
   $('result-count').textContent = `${modeNames[data.mode]} · ${data.count} kết quả · ${data.elapsed_ms.toFixed(0)} ms`;
-  $('result-note').textContent = modeNotes[data.mode];
+  const understood = data.query_analysis;
+  const interpretation = [];
+  const intentNames = {
+    comparison: 'So sánh các chủ đề',
+    effect: 'Tác động giữa các chủ đề',
+    cause: 'Nguyên nhân',
+    symptom: 'Dấu hiệu hoặc triệu chứng',
+    suitability: 'Mức độ phù hợp',
+    timing: 'Thời điểm hoặc thời gian',
+    prevention: 'Phòng ngừa',
+    treatment: 'Điều trị hoặc xử lý',
+    diet: 'Ăn uống hoặc bổ sung',
+    care: 'Chăm sóc',
+  };
+  if (intentNames[understood?.intent_type]) interpretation.push(`Yêu cầu: ${intentNames[understood.intent_type]}`);
+  if (understood?.source_identifiers?.length) interpretation.push(`Mã tài liệu: ${understood.source_identifiers.join(', ')}`);
+  const focusKeys = understood?.focus_keys || understood?.primary_keys;
+  if (focusKeys?.length) interpretation.push(`Trọng tâm: ${focusKeys.join(', ')}`);
+  if (understood?.supporting_keys?.length) interpretation.push(`Thông tin bổ sung: ${understood.supporting_keys.join(', ')}`);
+  if (understood?.locations?.length) interpretation.push(`Vị trí: ${understood.locations.join(', ')}`);
+  if (understood?.context?.length) interpretation.push(`Hoàn cảnh: ${understood.context.join(', ')}`);
+  if (understood?.intents?.length) interpretation.push(`Bạn muốn tìm: ${understood.intents.join(', ')}`);
+  if (understood?.negated?.length) interpretation.push(`Phủ định trong câu: ${understood.negated.join(', ')}`);
+  $('result-note').textContent = interpretation.length ? interpretation.join(' · ') : modeNotes[data.mode];
   $('results').replaceChildren();
   for (const [i, result] of data.results.entries()) {
     const card = element('article', 'result-card');
     const top = element('div', 'card-top');
     const hybrid = data.mode === 'hybrid';
-    const score = element('span', 'score', hybrid ? 'RRF ' : 'Cosine ');
-    score.append(element('strong', '', (hybrid ? result.rrf_score : result.similarity).toFixed(hybrid ? 4 : 3)));
-    const tag = element('span', 'tag', result.category_vi);
+    const focused = result.relevance_score !== undefined;
+    const score = element('span', 'score', focused ? 'Điểm xếp hạng ' : hybrid ? 'RRF ' : 'Cosine ');
+    score.append(element('strong', '', (focused ? result.relevance_score : hybrid ? result.rrf_score : result.similarity).toFixed(3)));
+    const tag = element('span', 'tag', `Chuyên mục nguồn: ${result.category_vi}`);
     if (result.origin === 'upload') tag.append(element('span', 'upload-badge', 'Tải lên'));
     top.append(tag, score);
     const title = element('button', 'result-title', result.title);

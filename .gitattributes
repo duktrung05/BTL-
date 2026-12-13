@@ -1,3 +1,4 @@
 # Preserve exact bytes for the evaluation file whose SHA-256 is recorded in reports.
 # Source excerpts can end in spaces; retain them without changing the evidence.
 backend/data/evaluation/full_judgments.csv -text whitespace=-blank-at-eol
+docs/rag_medical_test_2026-12-13/tai_lieu_upload/*.txt -text

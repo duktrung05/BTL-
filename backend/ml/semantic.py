@@ -155,12 +155,18 @@ class DenseIndex:
                     or (allowed_ids is not None and identifier not in allowed_ids)
                     or (category and row["category"] != category)):
                 continue
+            start, end = map(int, self.spans[pos])
+            passage = row["abstract"][start:end]
+            # Tiny trailing chunks (including a single dot) can receive very high
+            # cosine scores despite carrying no usable context.
+            words = re.findall(r'\w+', passage)
+            if not words or (len(words) < 5 and (start != 0 or end != len(row['abstract']))):
+                continue
             score = float(scores[pos])
             if score <= 0:
                 break
             accepted.add(identifier)
             summary = self.sparse_index.summarize(identifier, min(1.0, score))
-            start, end = map(int, self.spans[pos])
             summary["match"] = {"start": start, "end": end, "text": row["abstract"][start:end]}
             results.append(summary)
             if len(results) == k:

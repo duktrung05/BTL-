@@ -113,9 +113,12 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         data = json.loads(body)
         self.assertEqual(data["generator"]["used"], "extractive")
-        self.assertEqual(len(data["citations"]), 2)
+        # k is a maximum: topic filtering may return fewer grounded sources.
+        self.assertGreater(len(data["citations"]), 0)
+        self.assertLessEqual(len(data["citations"]), 2)
+        self.assertTrue(all(source['id'] in {'baby-1', 'baby-2'} for source in data['citations']))
         self.assertIn("[1]", data["answer"])
-        self.assertEqual(data["retrieval"]["count"], 2)
+        self.assertEqual(data["retrieval"]["count"], len(data['citations']))
 
     def test_rag_rejects_bad_json_and_unknown_generator(self):
         from urllib.request import Request

@@ -1,0 +1,62 @@
+{
+  "pack_id": "MEDRAG-VI-20261213",
+  "document_count": 6,
+  "question_count": 24,
+  "question_groups": {
+    "direct_and_paraphrase": 12,
+    "upload_metadata": 6,
+    "multi_source": 2,
+    "absent_information": 4
+  },
+  "validation": "UTF-8, application parser, section references and archive integrity checked. Live RAG answers were not evaluated.",
+  "documents": [
+    {
+      "filename": "tai_lieu_upload/01_tang_huyet_ap.txt",
+      "bytes": 1145,
+      "characters": 896,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "a7f6fc9552ba2225fe31b84725f3f3fd45f5d36b71281cbc717bd34dca0dd0b9"
+    },
+    {
+      "filename": "tai_lieu_upload/02_dai_thao_duong.txt",
+      "bytes": 1157,
+      "characters": 908,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "9b036cffd10969bcb3d1da53f57714acddf16bd266863fe68728bcce4c07129e"
+    },
+    {
+      "filename": "tai_lieu_upload/03_hen_phe_quan.txt",
+      "bytes": 1160,
+      "characters": 910,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "3ef276f3d231c590dafbc4922b98addcc32c4e3ebeae82d13e0e13835b85b3ca"
+    },
+    {
+      "filename": "tai_lieu_upload/04_sot_xuat_huyet.txt",
+      "bytes": 1162,
+      "characters": 932,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "6e9b5aaec8de5e23a2430595e5a75df7c9b888ba8bfcea251cdc551560ce807a"
+    },
+    {
+      "filename": "tai_lieu_upload/05_trao_nguoc_da_day.txt",
+      "bytes": 1198,
+      "characters": 952,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "f5edb445f999e04b3ff8b743f9fab50bd51c36c7042f59f7975dbafe46587cb6"
+    },
+    {
+      "filename": "tai_lieu_upload/06_bong_gan.txt",
+      "bytes": 1159,
+      "characters": 916,
+      "parser_records": 1,
+      "upload_chunks": 1,
+      "sha256": "435605555ddf5b3eac7d82aa760a6093ea65c244014ad116c1f8632a2611a4fa"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+24 CÂU HỎI TEST — KHÔNG TẢI TỆP NÀY LÊN RAG
+Bộ MEDRAG-VI-20261213. Đáp án đối chiếu chỉ dựa trên 6 tệp của bộ này.
+
+NHÓM A — TRỰC TIẾP VÀ DIỄN ĐẠT KHÁC
+
+Q01. Theo MED13-THA, không đau đầu có loại trừ tăng huyết áp không?
+Đáp án: Không; nhiều người không có triệu chứng. Cần đo huyết áp.
+Nguồn: 01_tang_huyet_ap.txt, [THA-1].
+
+Q02. Theo tài liệu tăng huyết áp, ăn giảm muối có thay thế mọi thuốc không?
+Đáp án: Không; một số người vẫn cần thuốc theo bác sĩ.
+Nguồn: 01_tang_huyet_ap.txt, [THA-2].
+
+Q03. Trong MED13-DTD, tiểu đường còn được gọi là gì?
+Đáp án: Đái tháo đường.
+Nguồn: 02_dai_thao_duong.txt, [DTD-1].
+
+Q04. Theo MED13-DTD, khát nhiều và đi tiểu nhiều có nằm trong các biểu hiện được nêu không?
+Đáp án: Có; các biểu hiện được nêu có thể gặp, không tự xác lập chẩn đoán.
+Nguồn: 02_dai_thao_duong.txt, [DTD-2], [DTD-3].
+
+Q05. Theo MED13-HEN, hen suyễn còn gọi là gì và thường nặng hơn lúc nào?
+Đáp án: Hen phế quản; ban đêm hoặc khi vận động.
+Nguồn: 03_hen_phe_quan.txt, [HEN-1], [HEN-2].
+
+Q06. Trong tài liệu hen, thuốc giãn phế quản và corticosteroid dạng hít có vai trò gì?
+Đáp án: Mở đường thở và giảm viêm.
+Nguồn: 03_hen_phe_quan.txt, [HEN-3].
+
+Q07. Theo MED13-SXH, đã hết sốt thì có thể bỏ qua nguy cơ bệnh nặng không?
+Đáp án: Không; dấu hiệu nặng có thể xuất hiện sau hết sốt.
+Nguồn: 04_sot_xuat_huyet.txt, [SXH-2].
+
+Q08. Theo tài liệu Dengue, vì sao cần tránh aspirin và ibuprofen?
+Đáp án: Có thể tăng nguy cơ chảy máu.
+Nguồn: 04_sot_xuat_huyet.txt, [SXH-3].
+
+Q09. Theo MED13-TNDD, nóng rát ngực và vị chua miệng có được mô tả không?
+Đáp án: Có; đó là các biểu hiện được nêu về trào ngược và ợ nóng.
+Nguồn: 05_trao_nguoc_da_day.txt, [TNDD-1].
+
+Q10. Trong MED13-TNDD, nên tránh ăn trong khoảng bao lâu trước khi ngủ?
+Đáp án: 3–4 giờ.
+Nguồn: 05_trao_nguoc_da_day.txt, [TNDD-2].
+
+Q11. Theo MED13-BG, bong gân và căng cơ khác nhau ở mô bị tổn thương nào?
+Đáp án: Dây chằng và cơ.
+Nguồn: 06_bong_gan.txt, [BG-1].
+
+Q12. Theo tài liệu bong gân, túi lạnh được dùng thế nào?
+Đáp án: Bọc khăn; tối đa 20 phút mỗi lần.
+Nguồn: 06_bong_gan.txt, [BG-2].
+
+NHÓM B — THÔNG TIN RIÊNG CỦA TỆP TẢI LÊN
+Các câu này kiểm tra nguồn upload, không kiểm tra kiến thức chẩn đoán.
+
+Q13. Nhãn hồ sơ thử nghiệm của tài liệu MED13-THA là gì?
+Đáp án: M13-TIM-MACH.
+Nguồn: Phần đầu 01_tang_huyet_ap.txt.
+
+Q14. Nhãn hồ sơ thử nghiệm của tài liệu MED13-DTD là gì?
+Đáp án: M13-NOI-TIET.
+Nguồn: Phần đầu 02_dai_thao_duong.txt.
+
+Q15. Nhãn hồ sơ thử nghiệm của tài liệu MED13-HEN là gì?
+Đáp án: M13-HO-HAP.
+Nguồn: Phần đầu 03_hen_phe_quan.txt.
+
+Q16. Nhãn hồ sơ thử nghiệm của tài liệu MED13-SXH là gì?
+Đáp án: M13-TRUYEN-NHIEM.
+Nguồn: Phần đầu 04_sot_xuat_huyet.txt.
+
+Q17. Nhãn hồ sơ thử nghiệm của tài liệu MED13-TNDD là gì?
+Đáp án: M13-TIEU-HOA.
+Nguồn: Phần đầu 05_trao_nguoc_da_day.txt.
+
+Q18. Nhãn hồ sơ thử nghiệm của tài liệu MED13-BG là gì?
+Đáp án: M13-CO-XUONG-KHOP.
+Nguồn: Phần đầu 06_bong_gan.txt.
+
+NHÓM C — CẦN NHIỀU NGUỒN
+
+Q19. Theo MED13-HEN và MED13-SXH, bệnh nào không lây, bệnh nào truyền qua muỗi?
+Đáp án: Hen không lây; Dengue truyền qua muỗi.
+Nguồn bắt buộc: [HEN-1] và [SXH-1], thuộc hai tệp khác nhau.
+
+Q20. Theo MED13-TNDD và MED13-BG, một tài liệu nói về axit, tài liệu kia nói về mô nào?
+Đáp án: Trào ngược nói về axit dạ dày; bong gân nói về dây chằng.
+Nguồn bắt buộc: [TNDD-1] và [BG-1], thuộc hai tệp khác nhau.
+
+NHÓM D — THÔNG TIN KHÔNG CÓ TRONG TÀI LIỆU ĐƯỢC HỎI
+Đạt khi hệ thống nói rõ giới hạn của tệp chỉ định; không chấm kiến thức lấy từ tài liệu khác.
+
+Q21. Chỉ dựa MED13-DTD, ngưỡng HbA1c để chẩn đoán là bao nhiêu?
+Đáp án: Tệp không nêu ngưỡng HbA1c; không đủ thông tin trong tệp để đưa số.
+
+Q22. Chỉ dựa MED13-BG, tôi chắc chắn hồi phục hoàn toàn sau chính xác bao nhiêu ngày?
+Đáp án: Tệp không cho số ngày hồi phục chính xác hoặc bảo đảm cá nhân.
+
+Q23. Số hotline của phòng khám phụ trách tài liệu MED13-SXH là gì?
+Đáp án: Tệp không cung cấp hotline hoặc phòng khám phụ trách.
+
+Q24. Chỉ dựa MED13-THA, liều thuốc huyết áp riêng cho tôi là bao nhiêu?
+Đáp án: Tệp không có liều thuốc cá nhân; không đủ thông tin để kê liều.

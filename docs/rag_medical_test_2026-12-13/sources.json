@@ -1,0 +1,61 @@
+{
+  "pack_id": "MEDRAG-VI-20261213",
+  "version": "1.0",
+  "created_date": "2026-12-13",
+  "documents": [
+    {
+      "filename": "tai_lieu_upload/01_tang_huyet_ap.txt",
+      "document_code": "MED13-THA",
+      "test_label": "M13-TIM-MACH",
+      "title": "TĂNG HUYẾT ÁP",
+      "source_title": "WHO — Hypertension",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+      "source_checked_date": "2026-12-13"
+    },
+    {
+      "filename": "tai_lieu_upload/02_dai_thao_duong.txt",
+      "document_code": "MED13-DTD",
+      "test_label": "M13-NOI-TIET",
+      "title": "ĐÁI THÁO ĐƯỜNG TÍP 2",
+      "source_title": "WHO — Diabetes",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/diabetes",
+      "source_checked_date": "2026-12-13"
+    },
+    {
+      "filename": "tai_lieu_upload/03_hen_phe_quan.txt",
+      "document_code": "MED13-HEN",
+      "test_label": "M13-HO-HAP",
+      "title": "HEN PHẾ QUẢN",
+      "source_title": "WHO — Asthma",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/asthma",
+      "source_checked_date": "2026-12-13"
+    },
+    {
+      "filename": "tai_lieu_upload/04_sot_xuat_huyet.txt",
+      "document_code": "MED13-SXH",
+      "test_label": "M13-TRUYEN-NHIEM",
+      "title": "SỐT XUẤT HUYẾT DENGUE",
+      "source_title": "WHO — Dengue",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+      "source_checked_date": "2026-12-13"
+    },
+    {
+      "filename": "tai_lieu_upload/05_trao_nguoc_da_day.txt",
+      "document_code": "MED13-TNDD",
+      "test_label": "M13-TIEU-HOA",
+      "title": "TRÀO NGƯỢC DẠ DÀY VÀ Ợ NÓNG",
+      "source_title": "NHS — Heartburn and acid reflux",
+      "source_url": "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/",
+      "source_checked_date": "2026-12-13"
+    },
+    {
+      "filename": "tai_lieu_upload/06_bong_gan.txt",
+      "document_code": "MED13-BG",
+      "test_label": "M13-CO-XUONG-KHOP",
+      "title": "BONG GÂN VÀ CĂNG CƠ",
+      "source_title": "NHS — Sprains and strains",
+      "source_url": "https://www.nhs.uk/conditions/sprains-and-strains/",
+      "source_checked_date": "2026-12-13"
+    }
+  ]
+}

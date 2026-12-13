@@ -163,25 +163,32 @@ class UploadedDenseIndex:
         self.spans = spans
         self.vectors = self.np.concatenate(batches) if batches else self.np.empty((0, 384), dtype=self.np.float32)
 
-    def search(self, text, k=5, category=None, exclude_id=None):
+    def search(self, text, k=5, category=None, exclude_id=None, *, allowed_ids=None):
         from ml.retrieval import SearchIndex
 
         SearchIndex.validate(text, k, category, self.sparse_index.category_names)
         query = self.encoder.encode([text])[0]
-        scores = self.vectors @ query
+        return self.rank(query, k, category, exclude_id, allowed_ids=allowed_ids)
+
+    def rank(self, vector, k, category=None, exclude_id=None, *, allowed_ids=None):
+        scores = self.vectors @ vector
         order = self.np.argsort(-scores, kind="stable")
         accepted, results = set(), []
         for position in order:
             identifier = self.ids[int(position)]
             row = self.sparse_index.documents[identifier]
-            if identifier in accepted or identifier == exclude_id or (category and row["category"] != category):
+            if (identifier in accepted or identifier == exclude_id or (category and row["category"] != category)
+                    or (allowed_ids is not None and identifier not in allowed_ids)):
+                continue
+            start, end = self.spans[int(position)]
+            words = re.findall(r'\w+', row['abstract'][start:end])
+            if not words or (len(words) < 5 and (start != 0 or end != len(row['abstract']))):
                 continue
             score = float(scores[position])
             if score <= 0:
                 break
             accepted.add(identifier)
             result = self.sparse_index.summarize(identifier, min(1.0, score))
-            start, end = self.spans[int(position)]
             result["match"] = {"start": start, "end": end, "text": row["abstract"][start:end]}
             results.append(result)
             if len(results) == k:

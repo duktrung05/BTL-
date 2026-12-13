@@ -1,0 +1,246 @@
+[
+  {
+    "id": "QU01",
+    "query": "tôi bị đau chân ngã bong gân",
+    "expected_topics": [
+      "bong gân"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU02",
+    "query": "tôi bị đau đầu và buồn nôn",
+    "expected_topics": [
+      "đau đầu",
+      "buồn nôn"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU03",
+    "query": "đau đầu kèm buồn nôn",
+    "expected_topics": [
+      "đau đầu",
+      "buồn nôn"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU04",
+    "query": "nguyên nhân viêm xoang",
+    "expected_topics": [
+      "viêm xoang"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU05",
+    "query": "làm thế nào để phòng ngừa tăng huyết áp",
+    "expected_topics": [
+      "tăng huyết áp"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU06",
+    "query": "triệu chứng sốt xuất huyết",
+    "expected_topics": [
+      "sốt xuất huyết"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU07",
+    "query": "tôi không biết vì sao mất ngủ",
+    "expected_topics": [
+      "mất ngủ"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU08",
+    "query": "vì sao bị rụng tóc",
+    "expected_topics": [
+      "rụng tóc"
+    ],
+    "run_search": true
+  },
+  {
+    "id": "QU09",
+    "query": "cách chăm sóc da mụn",
+    "expected_topics": [
+      "mụn"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU10",
+    "query": "điều trị viêm loét dạ dày",
+    "expected_topics": [
+      "viêm loét dạ dày"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU11",
+    "query": "hen phế quản",
+    "expected_topics": [
+      "hen phế quản"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU12",
+    "query": "tôi bị đau bụng sau khi ăn",
+    "expected_topics": [
+      "đau bụng"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU13",
+    "query": "tôi bị ho khan 3 ngày",
+    "expected_topics": [
+      "ho khan"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU14",
+    "query": "đau ngực khi chạy bộ",
+    "expected_topics": [
+      "đau ngực"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU15",
+    "query": "phòng ngừa bệnh tiểu đường",
+    "expected_topics": [
+      "tiểu đường"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU16",
+    "query": "thực phẩm giàu vitamin C",
+    "expected_topics": [
+      "vitamin c"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU17",
+    "query": "ăn gì để bổ sung canxi",
+    "expected_topics": [
+      "canxi"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU18",
+    "query": "chăm sóc trẻ sơ sinh",
+    "expected_topics": [
+      "trẻ sơ sinh"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU19",
+    "query": "cách bổ sung chất xơ",
+    "expected_topics": [
+      "chất xơ"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU20",
+    "query": "nguyên nhân táo bón",
+    "expected_topics": [
+      "táo bón"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU21",
+    "query": "triệu chứng trào ngược dạ dày",
+    "expected_topics": [
+      "trào ngược dạ dày"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU22",
+    "query": "cách phòng tránh đột quỵ",
+    "expected_topics": [
+      "đột quỵ"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU23",
+    "query": "nguyên nhân viêm họng",
+    "expected_topics": [
+      "viêm họng"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU24",
+    "query": "tôi bị đau lưng khi ngồi lâu",
+    "expected_topics": [
+      "đau lưng"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU25",
+    "query": "cách khắc phục khô mắt",
+    "expected_topics": [
+      "khô mắt"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU26",
+    "query": "cho tôi hỏi nguyên nhân dị ứng thức ăn",
+    "expected_topics": [
+      "dị ứng thức ăn"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU27",
+    "query": "viêm xoang hoặc đau đầu",
+    "expected_topics": [
+      "viêm xoang",
+      "đau đầu"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU28",
+    "query": "không bị sốt nhưng ho khan",
+    "expected_topics": [
+      "ho khan"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU29",
+    "query": "toi bi dau dau va buon non",
+    "expected_topics": [
+      "dau dau",
+      "buon non"
+    ],
+    "run_search": false
+  },
+  {
+    "id": "QU30",
+    "query": "tôi bị mất ngủ 2 tuần",
+    "expected_topics": [
+      "mất ngủ"
+    ],
+    "run_search": false
+  }
+]

@@ -1,0 +1,19 @@
+BONG GÂN VÀ CĂNG CƠ
+Mã tài liệu kiểm thử: MED13-BG
+Nhãn hồ sơ thử nghiệm: M13-CO-XUONG-KHOP
+Bộ MEDRAG-VI-20261213, phiên bản 1.0 — biên soạn ngày 13/12/2026.
+Mã và nhãn trên là thông tin kiểm thử, không phải mã bệnh hoặc mã hướng dẫn chuyên môn.
+
+[BG-1] Phân biệt
+Bong gân là tổn thương dây chằng; căng cơ là tổn thương cơ. Đau, sưng, bầm và khó chịu lực có thể xuất hiện sau chấn thương.
+
+[BG-2] Chăm sóc ban đầu
+Bảo vệ vùng chấn thương, nghỉ, chườm lạnh, băng hỗ trợ và kê cao là các biện pháp ban đầu. Túi lạnh cần bọc khăn; mỗi lần chườm tối đa 20 phút. Tránh làm nóng và xoa bóp trong những ngày đầu.
+
+[BG-3] Cảnh báo
+Biến dạng, tê hoặc vùng bị thương đổi màu, lạnh cần được đánh giá y tế khẩn cấp.
+
+Nguồn tham khảo: NHS — Sprains and strains
+https://www.nhs.uk/conditions/sprains-and-strains/
+Ngày đối chiếu nguồn: 13/12/2026.
+Bản tóm lược tiếng Việt phục vụ kiểm thử RAG, không thay thế đánh giá y tế cá nhân.

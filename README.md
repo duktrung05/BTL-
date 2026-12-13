@@ -18,6 +18,7 @@ python -m server
 Mở <http://127.0.0.1:8000>. Lần chuẩn bị đầu tải khoảng 1,04 GB dữ liệu; sau đó tìm kiếm tiếng Việt chạy offline. Dừng server bằng `Ctrl+C`.
 
 - Nhập tiếng Việt có dấu, ví dụ `chăm sóc trẻ sơ sinh`, `thực phẩm giàu vitamin`, `điều trị tăng huyết áp`.
+- Truy vấn được tách thành chủ đề chính, yêu cầu, hoàn cảnh và phủ định khi nhận diện được. Ba cách tìm đều dùng cùng phần phân tích; truy vấn chưa nhận diện được giữ nguyên để tìm.
 - NB gợi ý **chuyên mục nguồn**, không chẩn đoán bệnh. Chỉ lọc chuyên mục khi người dùng chọn.
 - Đọc nội dung hoặc tìm tài liệu tương tự; hệ thống loại chính đoạn vừa chọn khỏi kết quả tương tự.
 - Chọn **Trả lời RAG** để truy xuất tối đa 8 nguồn, tổng hợp câu trả lời và mở lại từng citation.
@@ -66,6 +67,8 @@ Naive Bayes thử 27 cấu hình:
 KNN dùng cosine chính xác trên vector TF-IDF chuẩn hóa L2. Vocabulary/IDF học từ train + validation. Khi đánh giá, chỉ mục chỉ chứa train + validation và dùng các đoạn test làm truy vấn; sau đó kho demo được mở rộng bằng các đoạn test mà không fit lại IDF. Model và chỉ mục được nạp lúc khởi động, không fit mỗi lượt tìm.
 
 Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experiments.json`, `nb_test_metrics.json`, `knn_metrics.json`, `verification.json`. Tỷ lệ cùng nhãn top-k chỉ là proxy, không phải độ liên quan do chuyên gia chấm. Kết quả NB trên đoạn đầy đủ cũng không đại diện trực tiếp cho truy vấn ngắn của người dùng.
+
+Bảng [đọc thủ công 22 truy vấn](backend/reports/search_intent_audit_20261214.md) đối chiếu ba cách tìm trên demo có thêm ba tài liệu tải lên. Đây là một lượt rà soát trong quá trình phát triển; chưa có nhãn liên quan độc lập để kết luận Precision@K hoặc Recall@K thực tế.
 
 Các bước audit, huấn luyện, lập chỉ mục và backend chỉ chấp nhận tài liệu có `language=vi`. Model cũng phải có metadata `language=vi`; dữ liệu hoặc model thiếu nhãn ngôn ngữ bị từ chối để tránh nạp nhầm kho cũ. Xem [luồng hiện hành](docs/luong_du_lieu_tieng_viet.md).
 

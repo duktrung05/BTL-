@@ -1,0 +1,19 @@
+ĐÁI THÁO ĐƯỜNG TÍP 2
+Mã tài liệu kiểm thử: MED13-DTD
+Nhãn hồ sơ thử nghiệm: M13-NOI-TIET
+Bộ MEDRAG-VI-20261213, phiên bản 1.0 — biên soạn ngày 13/12/2026.
+Mã và nhãn trên là thông tin kiểm thử, không phải mã bệnh hoặc mã hướng dẫn chuyên môn.
+
+[DTD-1] Khái niệm
+Đái tháo đường còn gọi là tiểu đường. Ở típ 2, cơ thể sử dụng insulin không hiệu quả, làm đường huyết tăng.
+
+[DTD-2] Biểu hiện
+Khát nhiều, tiểu nhiều, mệt, nhìn mờ và sụt cân ngoài ý muốn là những biểu hiện có thể gặp. Triệu chứng típ 2 có thể nhẹ và khó nhận thấy trong nhiều năm.
+
+[DTD-3] Phát hiện và biến chứng
+Khám và xét nghiệm máu giúp phát hiện bệnh. Đái tháo đường kéo dài có thể gây tổn thương mạch máu, mắt, thận và thần kinh.
+
+Nguồn tham khảo: WHO — Diabetes
+https://www.who.int/news-room/fact-sheets/detail/diabetes
+Ngày đối chiếu nguồn: 13/12/2026.
+Bản tóm lược tiếng Việt phục vụ kiểm thử RAG, không thay thế đánh giá y tế cá nhân.

@@ -1,0 +1,19 @@
+SỐT XUẤT HUYẾT DENGUE
+Mã tài liệu kiểm thử: MED13-SXH
+Nhãn hồ sơ thử nghiệm: M13-TRUYEN-NHIEM
+Bộ MEDRAG-VI-20261213, phiên bản 1.0 — biên soạn ngày 13/12/2026.
+Mã và nhãn trên là thông tin kiểm thử, không phải mã bệnh hoặc mã hướng dẫn chuyên môn.
+
+[SXH-1] Lây truyền và biểu hiện
+Sốt xuất huyết Dengue là bệnh do virus truyền qua muỗi. Biểu hiện có thể gồm sốt cao, đau đầu, đau cơ khớp, buồn nôn và phát ban.
+
+[SXH-2] Dấu hiệu nặng
+Đau bụng dữ dội, nôn liên tục, thở nhanh hoặc chảy máu là dấu hiệu cần chăm sóc y tế ngay. Dấu hiệu nặng có thể xuất hiện sau khi hết sốt.
+
+[SXH-3] Lưu ý
+Tránh muỗi đốt giúp giảm nguy cơ mắc bệnh. Aspirin và ibuprofen cần tránh khi mắc Dengue vì có thể tăng nguy cơ chảy máu.
+
+Nguồn tham khảo: WHO — Dengue
+https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue
+Ngày đối chiếu nguồn: 13/12/2026.
+Bản tóm lược tiếng Việt phục vụ kiểm thử RAG, không thay thế đánh giá y tế cá nhân.
