@@ -1,6 +1,6 @@
 # MedFind — Tra cứu kiến thức y khoa tiếng Việt
 
-MedFind dùng **Naive Bayes + TF-IDF/KNN + RAG** để gợi ý chuyên mục, truy xuất và trả lời từ các đoạn kiến thức sức khỏe bằng tiếng Việt. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset), thay cho Medical Abstracts tiếng Anh.
+Luồng chính của MedFind là **tìm kiếm tài liệu bằng Naive Bayes và KNN**. Naive Bayes dự đoán chuyên mục; KNN trả về các đoạn có vector TF-IDF gần truy vấn nhất theo cosine. **RAG nâng cao** là chức năng bổ sung để hỏi đáp có nguồn và tra cứu thêm tài liệu tải lên. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset).
 
 Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. Luồng RAG luôn trả nguồn để đối chiếu; mặc định tổng hợp trích xuất offline và có thể dùng LLM Ollama chạy cục bộ.
 
@@ -18,9 +18,9 @@ python -m server
 Mở <http://127.0.0.1:8000>. Lần chuẩn bị đầu tải khoảng 1,04 GB dữ liệu; sau đó tìm kiếm tiếng Việt chạy offline. Dừng server bằng `Ctrl+C`.
 
 - Nhập tiếng Việt có dấu, ví dụ `chăm sóc trẻ sơ sinh`, `thực phẩm giàu vitamin`, `điều trị tăng huyết áp`.
-- NB gợi ý **chuyên mục nguồn**, không chẩn đoán bệnh. Chỉ lọc chuyên mục khi người dùng chọn.
+- Trong **Tìm kiếm · Naive Bayes + KNN**, mặc định KNN tìm toàn kho gốc. Chọn **Theo dự đoán Naive Bayes** để tự động giới hạn KNN vào chuyên mục dự đoán cho mỗi truy vấn, hoặc chọn trực tiếp một chuyên mục. Điểm Naive Bayes mô tả dự đoán chuyên mục; điểm cosine mô tả độ giống giữa hai vector.
 - Đọc nội dung hoặc tìm tài liệu tương tự; hệ thống loại chính đoạn vừa chọn khỏi kết quả tương tự.
-- Chọn **Trả lời RAG** để truy xuất tối đa 8 nguồn, tổng hợp câu trả lời và mở lại từng citation.
+- Chuyển sang **RAG nâng cao** để chọn phương pháp truy xuất và số nguồn. **Tìm nguồn** chỉ hiển thị kết quả; **Trả lời RAG** tạo câu trả lời có trích dẫn bằng chính phương pháp đã chọn.
 - Không gọi MyMemory cho kho tiếng Việt. API nhận `lang=auto` hoặc `lang=vi`; `lang=en` trả lỗi rõ ràng.
 - Chưa có chuyển truy vấn không dấu thành có dấu; nên nhập có dấu.
 
@@ -84,6 +84,16 @@ Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experim
 
 Các chuyên mục: Dinh dưỡng; Giới tính và sinh sản; Khỏe đẹp; Mẹ và bé; Người cao tuổi; Phòng bệnh và sống khỏe; Tin tức sức khỏe. Đây là bài toán khác dữ liệu tiếng Anh cũ nên không so trực tiếp hai mức Accuracy. Chuyên mục “Phòng bệnh và sống khỏe” còn khó phân biệt (test F1 khoảng 0,397); gợi ý NB chỉ hỗ trợ định hướng, không tự giới hạn kết quả.
 
+## Nhận diện trọng tâm câu hỏi trong luồng nâng cao
+
+Chế độ chính `knn` dùng truy vấn đã chuẩn hóa và chỉ mục TF-IDF gốc, không mở rộng từ đồng nghĩa, cộng điểm theo quy tắc hay gọi bộ sinh. Các bước dưới đây áp dụng cho `keyword`, `semantic` và `hybrid`.
+
+Trước khi tìm, `backend/ml/query_intent.py` ghép cụm dài nhất trong từ điển tiếng Việt. Ví dụ, “nhức đầu gối” khớp “đau đầu gối”, không khớp “đau đầu”. Hệ thống tách chủ đề, đối tượng, mục đích, bối cảnh và cụm bị phủ định. Ví dụ “Bố tôi 70 tuổi bị tiểu đường, gần đây hay nhức đầu nhưng không sốt, do đâu?” ưu tiên nguyên nhân đau đầu ở người cao tuổi, giữ đái tháo đường làm bối cảnh và hạ điểm các bài tập trung vào sốt.
+
+Nhánh TF-IDF tìm bằng câu hỏi đã xử lý phủ định và, khi có đủ thông tin, một biến thể gồm trọng tâm cùng một số cách gọi khác. Các ứng viên trùng ID giữ cosine cao nhất. Nhánh ngữ nghĩa bổ sung trọng tâm vào câu đưa qua MiniLM. Cả hai nhánh ưu tiên cụm khớp trong tiêu đề hơn nội dung, giảm điểm khi lệch đối tượng hoặc gặp cụm phủ định. Hybrid gộp hai danh sách sau khi xếp lại. Điểm xếp hạng có thể lớn hơn 1.
+
+API trả thêm `query_analysis` trong kết quả tìm kiếm (với RAG là `retrieval.query_analysis`). Câu hỏi gửi bộ sinh vẫn là câu gốc đã chuẩn hóa. Đây là các quy tắc theo cụm từ có dấu, chưa hiểu được mọi cách diễn đạt hay phạm vi phủ định. Truy vấn không nhận diện được, văn bản dài hơn 1.000 ký tự và chức năng tìm bài tương tự dùng cách tìm gốc. Mở rộng các nhóm trong `TOPICS`, `AUDIENCES`, `PURPOSES` rồi khởi động lại backend; không cần dựng lại chỉ mục.
+
 ## Ngữ nghĩa và Hybrid (tùy chọn)
 
 Chế độ ngữ nghĩa dùng [paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), phiên bản ONNX AVX2 được ghim revision và SHA-256. Mô hình dùng mean pooling, vector 384 chiều; giới hạn mỗi đầu vào 128 token. Hybrid gộp top 20 mỗi nhánh theo RRF, hằng số 60. Chỉ mục cũ khác corpus/model revision bị từ chối.
@@ -101,7 +111,7 @@ cd backend
 python -m server
 ```
 
-Nếu đã có dữ liệu processed, có thể chỉ chạy `python -m ml.build_semantic --download` từ `backend`. Khởi động lại server sau khi build. Không có phụ thuộc/model/chỉ mục ngữ nghĩa thì demo chỉ bật chế độ Từ khóa.
+Nếu đã có dữ liệu processed, có thể chỉ chạy `python -m ml.build_semantic --download` từ `backend`. Khởi động lại server sau khi build. Khi không có chỉ mục ngữ nghĩa, luồng chính vẫn hoạt động và RAG dùng Từ khóa mở rộng.
 
 ## Luồng RAG
 
@@ -145,15 +155,15 @@ python scripts/verify_project.py
 ```
 
 - `GET /api/health`, `GET /api/meta`
-- `GET /api/search?q=...&k=5&category=...&lang=vi&mode=keyword`
+- `GET /api/search?q=...&k=5&lang=vi&mode=knn` (thêm `category=predicted` để lọc theo Naive Bayes)
 - `GET /api/documents/<id>`
-- `GET /api/similar?id=...&k=5&mode=keyword`
+- `GET /api/similar?id=...&k=5&mode=knn`
 - `POST /api/answer` với JSON `{"q":"...","k":5,"mode":"hybrid","generator":"auto"}`
 - `GET /api/uploads`
 - `POST /api/uploads` với JSON `{"filename":"note.txt","content_base64":"...","category":""}`
 - `DELETE /api/uploads/<upload_id>`
 
-`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. API trả `search_query` đã chuẩn hóa; trường `translation` và lựa chọn ngôn ngữ trên giao diện đã bỏ vì chỉ dùng tiếng Việt. `mode` gồm `keyword`, `semantic`, `hybrid` tùy các chỉ mục đã có. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
+`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. `/api/search` và `/api/similar` mặc định dùng `knn` trên kho gốc. Để tìm thêm tài liệu tải lên, chỉ định `keyword`, `semantic` hoặc `hybrid` tùy chỉ mục sẵn có. API trả `search_query` đã chuẩn hóa. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
 
 ## Cấu trúc chính
 

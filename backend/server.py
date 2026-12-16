@@ -63,10 +63,10 @@ def make_handler(service):
                     return self.send_json(200, service.list_uploads())
                 if path == "/api/search":
                     payload = service.search(arg("q"), k=int(arg("k", "5")), category=arg("category") or None,
-                                             language=arg("lang", "auto"), mode=arg("mode", "keyword"))
+                                             language=arg("lang", "auto"), mode=arg("mode", "knn"))
                     return self.send_json(200, payload)
                 if path == "/api/similar":
-                    return self.send_json(200, service.similar(arg("id"), k=int(arg("k", "5")), mode=arg("mode", "keyword")))
+                    return self.send_json(200, service.similar(arg("id"), k=int(arg("k", "5")), mode=arg("mode", "knn")))
                 if path.startswith("/api/documents/"):
                     return self.send_json(200, service.document(path.removeprefix("/api/documents/")))
                 static = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}

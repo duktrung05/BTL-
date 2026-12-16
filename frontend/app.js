@@ -5,13 +5,43 @@ let currentDocument = null;
 let corpusLanguage = 'vi';
 let busy = false;
 let documentRequest = 0;
-let ragMode = 'keyword';
-const modeNames = {keyword: 'Từ khóa', semantic: 'Ngữ nghĩa', hybrid: 'Hybrid'};
+let advanced = false;
+let baseCount = null;
+let totalCount = null;
+const modeNames = {knn: 'KNN', keyword: 'Từ khóa mở rộng', semantic: 'Ngữ nghĩa', hybrid: 'Hybrid'};
 const modeNotes = {
-  keyword: 'Xếp hạng theo cosine giữa các vector TF-IDF.',
+  knn: 'KNN xếp hạng theo cosine giữa truy vấn và từng đoạn trong kho gốc. Điểm càng gần 1, hai vector TF-IDF càng giống nhau.',
+  keyword: 'Tìm theo TF-IDF và ưu tiên các cụm từ phù hợp với câu hỏi.',
   semantic: 'Xếp hạng theo ngữ nghĩa và mức khớp cụm từ quan trọng trong tiêu đề, đoạn liên quan.',
   hybrid: 'Xếp hạng bằng RRF, dựa trên thứ hạng của kết quả trong hai cách tìm.'
 };
+
+function updateCount() {
+  const count = advanced ? totalCount : baseCount;
+  if (count !== null) $('doc-count').textContent = count.toLocaleString('vi-VN');
+}
+
+function setFlow(useRag) {
+  if (busy || advanced === useRag) return;
+  advanced = useRag;
+  $('classic-flow').setAttribute('aria-pressed', String(!advanced));
+  $('rag-flow').setAttribute('aria-pressed', String(advanced));
+  for (const id of ['upload-panel', 'mode-field', 'sources-field', 'rag-button']) $(id).hidden = !advanced;
+  $('limit').parentElement.hidden = advanced;
+  $('how-it-works').hidden = advanced;
+  if ($('category').value === 'predicted') $('category').value = '';
+  $('predicted').hidden = $('predicted').disabled = advanced;
+  $('query-label').textContent = advanced ? 'Bạn muốn hỏi gì từ tài liệu?' : 'Bạn đang quan tâm đến chủ đề nào?';
+  $('flow-help').textContent = advanced
+    ? 'Tìm nguồn trong kho gốc và tài liệu tải lên, hoặc chọn Trả lời RAG để nhận câu trả lời có trích dẫn.'
+    : 'Naive Bayes gợi ý chuyên mục. KNN tìm các đoạn gần nhất trong kho gốc theo độ tương đồng TF-IDF.';
+  $('search-button').classList.toggle('secondary', advanced);
+  $('search-button').replaceChildren(advanced ? 'Tìm nguồn ' : 'Tìm tài liệu ', element('span', '', '↗'));
+  $('search-output').hidden = true;
+  clearRag();
+  message('');
+  updateCount();
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -34,17 +64,42 @@ function message(text, error = false) {
 
 function render(data, similar = false) {
   $('search-output').hidden = false;
+  const analysis = data.query_analysis;
+  const focus = $('query-focus');
+  focus.replaceChildren();
+  if (analysis && !similar) {
+    const fields = [
+      ['Chủ đề', [...analysis.topics, analysis.subtype].filter(Boolean)],
+      ['Đối tượng', analysis.audiences],
+      ['Cần tìm', analysis.purposes],
+      ['Bối cảnh', analysis.context],
+      ['Không ưu tiên', analysis.excluded]
+    ];
+    for (const [label, values] of fields) {
+      if (!values.length) continue;
+      if (focus.childNodes.length) focus.append(' · ');
+      focus.append(element('strong', '', label + ': '), values.join(', '));
+    }
+  }
+  focus.hidden = !focus.childNodes.length;
   $('suggestion').replaceChildren();
-  if (data.prediction) {
+  if (data.mode === 'knn' && data.prediction) {
     const info = element('div');
-    info.append(element('span', '', 'Chủ đề tài liệu được gợi ý: '), element('strong', '', data.prediction.category_vi));
-    info.append(element('small', '', `Naive Bayes · điểm mô hình ${(data.prediction.probability * 100).toFixed(1)}% · bạn có thể tìm trên tất cả nhóm`));
-    const filter = element('button', '', 'Tìm trong nhóm này →');
+    const inSuggested = data.category_filter === data.prediction.category;
+    info.append(element('span', '', 'Naive Bayes dự đoán: '), element('strong', '', data.prediction.category_vi));
+    const scope = data.category_filter ? 'Đang lọc: ' + $('category').querySelector(`option[value="${CSS.escape(data.category_filter)}"]`).textContent : 'Tìm trong tất cả chuyên mục';
+    info.append(element('small', '', `Điểm mô hình ${(data.prediction.probability * 100).toFixed(1)}% · ${scope}`));
+    const filter = element('button', '', inSuggested ? 'Tìm trong tất cả chuyên mục →' : 'Tìm trong nhóm này →');
     filter.type = 'button';
-    filter.onclick = () => { $('category').value = data.prediction.category; runSearch(); };
-    $('suggestion').append(info, filter);
+    filter.onclick = () => { $('category').value = inSuggested ? '' : data.prediction.category; runSearch(); };
+    $('suggestion').append(info);
+    if (!similar) $('suggestion').append(filter);
     $('suggestion').hidden = false;
-  } else $('suggestion').hidden = true;
+  } else {
+    $('suggestion').hidden = data.mode !== 'knn';
+    if (data.mode === 'knn') $('suggestion').textContent = 'Naive Bayes chưa xác định được chuyên mục cho truy vấn này.';
+  }
+  $('result-method').textContent = data.mode === 'knn' ? 'KNN · TF-IDF / COSINE' : 'NGUỒN TRUY XUẤT';
   $('result-count').textContent = `${modeNames[data.mode]} · ${data.count} kết quả · ${data.elapsed_ms.toFixed(0)} ms`;
   $('result-note').textContent = modeNotes[data.mode];
   $('results').replaceChildren();
@@ -52,9 +107,9 @@ function render(data, similar = false) {
     const card = element('article', 'result-card');
     const top = element('div', 'card-top');
     const hybrid = data.mode === 'hybrid';
-    const semanticRank = data.mode === 'semantic' && result.relevance_score !== undefined;
-    const score = element('span', 'score', hybrid ? 'RRF ' : (semanticRank ? 'Xếp hạng ' : 'Cosine '));
-    score.append(element('strong', '', (hybrid ? result.rrf_score : (semanticRank ? result.relevance_score : result.similarity)).toFixed(hybrid ? 4 : 3)));
+    const score = element('span', 'score', hybrid ? 'RRF ' : (result.relevance_score !== undefined ? 'Xếp hạng ' : 'Cosine '));
+    const value = hybrid ? result.rrf_score : (result.relevance_score ?? result.similarity);
+    score.append(element('strong', '', value.toFixed(hybrid ? 4 : 3)));
     const tag = element('span', 'tag', result.category_vi);
     if (result.origin === 'upload') tag.append(element('span', 'upload-badge', 'Tải lên'));
     top.append(tag, score);
@@ -127,7 +182,8 @@ function renderUploads(data) {
       if (!confirm(`Xóa toàn bộ dữ liệu đã nhập từ ${upload.filename}?`)) return;
       try {
         const result = await api(`/api/uploads/${encodeURIComponent(upload.upload_id)}`, {method: 'DELETE'});
-        $('doc-count').textContent = result.documents.toLocaleString('vi-VN');
+        totalCount = result.documents;
+        updateCount();
         await loadUploads();
         $('upload-status').textContent = `Đã xóa ${result.deleted_chunks} đoạn.`;
       } catch (error) { $('upload-status').textContent = error.message; }
@@ -159,7 +215,8 @@ async function uploadDocument() {
       })
     });
     $('upload-file').value = '';
-    $('doc-count').textContent = result.documents.toLocaleString('vi-VN');
+    totalCount = result.documents;
+    updateCount();
     $('upload-status').textContent = `Đã thêm ${result.chunks} đoạn từ ${result.filename}. Bây giờ có thể đặt câu hỏi và chọn Trả lời RAG.`;
     await loadUploads();
   } catch (error) { $('upload-status').textContent = error.message || 'Không upload được tài liệu.'; }
@@ -177,20 +234,22 @@ async function runSearch(similarId = null) {
   clearRag();
   message('Đang tìm tài liệu liên quan…');
   try {
-    const params = new URLSearchParams({ q: query, k: $('limit').value, category: $('category').value, lang: 'vi', mode: $('search-mode').value });
-    const path = similarId ? `/api/similar?${new URLSearchParams({ id: similarId, k: $('limit').value, mode: $('search-mode').value })}` : `/api/search?${params}`;
+    const mode = advanced ? $('search-mode').value : 'knn';
+    const k = advanced ? $('sources-limit').value : $('limit').value;
+    const params = new URLSearchParams({ q: query, k, category: $('category').value, lang: 'vi', mode });
+    const path = similarId ? `/api/similar?${new URLSearchParams({ id: similarId, k, mode })}` : `/api/search?${params}`;
     const data = await api(path);
     render(data, Boolean(similarId));
   } catch (error) { message(error.message || 'Không kết nối được máy chủ.', true); }
   finally {
     busy = false;
     $('search-button').disabled = false;
-    $('search-button').replaceChildren(document.createTextNode('Tìm tài liệu '), element('span', '', '↗'));
+    $('search-button').replaceChildren(advanced ? 'Tìm nguồn ' : 'Tìm tài liệu ', element('span', '', '↗'));
   }
 }
 
 async function runRag() {
-  if (busy) return;
+  if (busy || !advanced) return;
   const query = $('query').value.trim();
   if (!query) { message('Hãy nhập câu hỏi cần trả lời.', true); $('query').focus(); return; }
   busy = true;
@@ -203,10 +262,10 @@ async function runRag() {
   try {
     const payload = {
       q: query,
-      k: Math.min(Number($('limit').value), 8),
+      k: Number($('sources-limit').value),
       category: $('category').value,
       lang: 'vi',
-      mode: ragMode,
+      mode: $('search-mode').value,
       generator: 'auto'
     };
     const data = await api('/api/answer', {
@@ -242,11 +301,13 @@ async function openDocument(id) {
   } catch (error) { message(error.message, true); }
 }
 
+$('classic-flow').addEventListener('click', () => setFlow(false));
+$('rag-flow').addEventListener('click', () => setFlow(true));
 $('search-form').addEventListener('submit', (event) => { event.preventDefault(); runSearch(); });
 $('rag-button').addEventListener('click', runRag);
 $('upload-button').addEventListener('click', uploadDocument);
 $('query').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); runSearch(); }
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); advanced ? runRag() : runSearch(); }
 });
 document.querySelectorAll('[data-query]').forEach((button) => {
   button.addEventListener('click', () => { if (busy) return; $('query').value = button.dataset.query; $('category').value = ''; runSearch(); });
@@ -264,9 +325,11 @@ $('similar-button').addEventListener('click', () => {
 api('/api/meta').then((meta) => {
   corpusLanguage = meta.language;
   $('category-count').textContent = `${meta.categories.length} chuyên mục`;
-  $('doc-count').textContent = meta.documents.toLocaleString('vi-VN');
+  baseCount = meta.base_documents;
+  totalCount = meta.documents;
+  updateCount();
   for (const option of $('search-mode').options) option.disabled = !meta.search_modes.includes(option.value);
-  ragMode = meta.search_modes.includes('hybrid') ? 'hybrid' : 'keyword';
+  $('search-mode').value = meta.search_modes.includes('hybrid') ? 'hybrid' : 'keyword';
   const day = (value) => value ? new Intl.DateTimeFormat('vi-VN', {timeZone: 'UTC'}).format(new Date(value)) : 'chưa có';
   const dates = [`Bản dữ liệu ${day(meta.snapshot_created_at)}`, `chỉ mục từ khóa ${day(meta.index_updated_at.keyword)}`];
   if (meta.index_updated_at.semantic) dates.push(`chỉ mục ngữ nghĩa ${day(meta.index_updated_at.semantic)}`);

@@ -39,10 +39,11 @@ class HybridTests(unittest.TestCase):
 
     def test_default_and_unavailable_dense(self):
         service = SearchService(self.bundle, self.index)
-        self.assertEqual(service.search("trẻ", language="vi")["mode"], "keyword")
+        self.assertEqual(service.search("trẻ", language="vi")["mode"], "knn")
         with self.assertRaises(SearchModeUnavailable):
             service.search("trẻ", language="vi", mode="semantic")
-        self.assertEqual(service.metadata()["search_modes"], ["keyword"])
+        self.assertEqual(service.metadata()["search_modes"], ["knn", "keyword"])
+        self.assertEqual(service.answer("trẻ", generator="extractive")["retrieval"]["mode"], "keyword")
 
     def test_hybrid_deduplicates_and_tracks_two_branch_ranks(self):
         service = SearchService(self.bundle, self.index, dense_index=DenseStub(self.index))

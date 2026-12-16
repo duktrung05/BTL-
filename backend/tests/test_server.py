@@ -53,11 +53,21 @@ class ServerTests(unittest.TestCase):
     def test_search_detail_and_similar(self):
         _, body, _ = self.read("/api/search?" + urlencode({"q": "trẻ sơ sinh", "k": 5}))
         data = json.loads(body)
+        self.assertEqual(data["mode"], "knn")
         self.assertEqual(data["prediction"]["category"], "me_va_be")
         doc_id = data["results"][0]["id"]
         self.assertIn("abstract", json.loads(self.read("/api/documents/" + doc_id)[1]))
         similar = json.loads(self.read("/api/similar?id=" + doc_id)[1])
         self.assertNotIn(doc_id, [row["id"] for row in similar["results"]])
+
+    def test_knn_can_use_predicted_category_or_search_everywhere(self):
+        query = "trẻ sơ sinh chăm sóc vitamin"
+        results = json.loads(self.read("/api/search?" + urlencode({"q": query}))[1])
+        self.assertGreater(len({row["category"] for row in results["results"]}), 1)
+        predicted = results["prediction"]["category"]
+        filtered = json.loads(self.read("/api/search?" + urlencode({"q": query, "category": "predicted"}))[1])
+        self.assertEqual(filtered["category_filter"], predicted)
+        self.assertEqual(filtered["results"], [row for row in results["results"] if row["category"] == predicted])
 
     def test_errors_are_structured(self):
         for path, code in (("/api/search?q=", 400), ("/api/search?q=xyzzyqwerty", 400), ("/api/search?q=heart&k=bad", 400), ("/api/search?q=heart&category=bad", 400), ("/api/documents/missing", 404), ("/../backend/artifacts/naive_bayes_model.pkl", 404)):

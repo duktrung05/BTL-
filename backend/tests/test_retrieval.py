@@ -76,6 +76,15 @@ class RetrievalTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             service.document("missing")
 
+    def test_default_knn_preserves_exact_cosine_without_reranking(self):
+        service = SearchService(self.bundle, self.index)
+        query = "chăm sóc trẻ sơ sinh"
+        result = service.search(query, k=3)
+        self.assertEqual(result["prediction"], predict_category(self.bundle, query))
+        self.assertEqual(result["results"], self.index.search(query, k=3))
+        self.assertNotIn("answer", result)
+        self.assertTrue(service.search(query, mode="keyword")["query_analysis"]["focus"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,13 +15,15 @@ from ml.retrieval import NoKnownTerms, SearchIndex, predict_category
 from ml.simple_ml import SparseTextVectorizer
 from ml.semantic import DenseIndex, MiniLM, corpus_signature
 from ml.query import prepare_query
+from ml.query_intent import QueryIntent, analyze_query
 from ml.rag import DISCLAIMER, RAGGenerator, build_evidence
 from ml.ingestion import UploadedDenseIndex, UploadedStore
 
 
 BACKEND = Path(__file__).resolve().parent
 ARTIFACTS = BACKEND / "artifacts"
-METHODS = ("keyword", "semantic", "hybrid")
+DENSE_METHODS = ("semantic", "hybrid")
+METHODS = ("knn", "keyword", *DENSE_METHODS)
 DEMO_GEOMETRY = "chunks"
 RRF_CONSTANT = 60
 RRF_DEPTH = 20
@@ -138,45 +140,57 @@ class SearchService:
                     merged[row["id"]] = row
         return sorted(merged.values(), key=lambda row: (-row.get(score, 0), row["id"]))[:k]
 
-    def _keyword_search(self, text, k, category, exclude_id):
+    def _keyword_candidates(self, intent, category, exclude_id):
         groups = []
         for index in (self.index, self.upload_index):
             if index is None:
                 continue
-            try:
-                groups.append(index.search(text, k=k, category=category, exclude_id=exclude_id))
-            except NoKnownTerms:
-                pass
+            for variant in intent.variants():
+                try:
+                    groups.append(index.search(variant, k=RRF_DEPTH, category=category, exclude_id=exclude_id))
+                except NoKnownTerms:
+                    pass
         if not groups:
             raise NoKnownTerms("Không nhận ra từ phù hợp trong kho gốc hoặc tài liệu đã upload.")
-        return self._merge_ranked(groups, k)
+        candidates = self._merge_ranked(groups, RRF_DEPTH * len(groups))
+        if intent.focus() or intent.excluded:
+            for row in candidates:
+                document = self._documents[row["id"]]
+                bonus = intent.bonus(document, document["abstract"])
+                row["relevance_score"] = round(row["similarity"] + bonus, 6)
+            candidates.sort(key=lambda row: (-row["relevance_score"], row["id"]))
+        return candidates
 
-    def _semantic_search(self, text, k, category, exclude_id):
+    def _semantic_search(self, intent, keyword, k, category, exclude_id):
+        text = intent.text
         # Existing test doubles expose search only; production indexes share an encoder.
         if not hasattr(self.dense_index, "encoder"):
             return self.dense_index.search(text, k=k, category=category, exclude_id=exclude_id)
-        vector = self.dense_index.encoder.encode([text])[0]
+        focus = intent.focus()
+        dense_query = f"{text} {focus}" if intent.topics and focus not in text.casefold() else text
+        vector = self.dense_index.encoder.encode([dense_query])[0]
         base = self.dense_index.rank(vector, RRF_DEPTH, category, exclude_id)
         uploaded = self.upload_dense_index.search(text, k=RRF_DEPTH, category=category,
                                                   exclude_id=exclude_id, query_vector=vector) if self.upload_dense_index else []
         for sparse, dense in ((self.index, self.dense_index), (self.upload_index, self.upload_dense_index)):
             if sparse is None or dense is None:
                 continue
-            try:
-                identifiers = {row["id"] for row in sparse.search(text, k=RRF_DEPTH, category=category,
-                                                                     exclude_id=exclude_id)}
-            except NoKnownTerms:
-                continue
+            identifiers = {row["id"] for row in keyword if row["id"] in sparse.documents}
             if not identifiers:
                 continue
             if dense is self.dense_index:
-                base.extend(dense.rank(vector, RRF_DEPTH, category, exclude_id, allowed_ids=identifiers))
+                base.extend(dense.rank(vector, len(identifiers), category, exclude_id, allowed_ids=identifiers))
             else:
                 uploaded.extend(dense.search(text, k=RRF_DEPTH, category=category,
                                              exclude_id=exclude_id, allowed_ids=identifiers, query_vector=vector))
         candidates = self._merge_ranked((base, uploaded), RRF_DEPTH * 4)
         for row in candidates:
-            row["relevance_score"] = round(semantic_relevance(text, row, self._documents[row["id"]]), 6)
+            document = self._documents[row["id"]]
+            bonus = intent.bonus(document, row["match"]["text"])
+            relevance = semantic_relevance(text, row, document)
+            if intent.topics and intent.purposes:
+                relevance = max(relevance, semantic_relevance(focus, row, document))
+            row["relevance_score"] = round(relevance + bonus, 6)
         return sorted(candidates, key=lambda row: (-row["relevance_score"], row["id"]))[:k]
 
     def metadata(self):
@@ -202,7 +216,7 @@ class SearchService:
                 "keyword": self.keyword_updated_at,
                 "semantic": self.dense_index.metadata.get("built_at_utc") if self.dense_index is not None else None,
             },
-            "search_modes": list(METHODS if self.dense_index is not None else METHODS[:1]),
+            "search_modes": [mode for mode in METHODS if mode not in DENSE_METHODS or self.dense_index is not None],
             "classification_metrics": self.bundle["metadata"].get("test_metrics", {}),
             "rag": {
                 "ready": True,
@@ -212,32 +226,43 @@ class SearchService:
             },
         }
 
-    def search(self, query, k=5, category=None, exclude_id=None, language="auto", mode="keyword"):
+    def search(self, query, k=5, category=None, exclude_id=None, language="auto", mode="knn"):
         if mode not in METHODS:
             raise ValueError("Chế độ tìm kiếm không hợp lệ.")
-        if mode != "keyword" and self.dense_index is None:
+        if mode in DENSE_METHODS and self.dense_index is None:
             raise SearchModeUnavailable("Chưa có chỉ mục ngữ nghĩa. Có thể dùng chế độ Từ khóa.")
         started = perf_counter()
         search_query = prepare_query(query, language)
-        SearchIndex.validate(search_query, k, category, self.index.category_names)
-        if mode == "keyword":
-            results = self._keyword_search(search_query, k, category, exclude_id)
-        elif mode == "semantic":
-            results = self._semantic_search(search_query, k, category, exclude_id)
-        else:
-            try:
-                keyword = self._keyword_search(search_query, RRF_DEPTH, category, exclude_id)
-            except NoKnownTerms:
-                keyword = []
-            semantic = self._semantic_search(search_query, RRF_DEPTH, category, exclude_id)
-            results = fuse(keyword, semantic, k)
+        intent = analyze_query(search_query) if mode != "knn" and exclude_id is None else QueryIntent(search_query)
         try:
-            prediction = predict_category(self.bundle, search_query)
+            prediction = predict_category(self.bundle, intent.text)
         except ValueError:
             prediction = None
+        if mode == "knn":
+            if category == "predicted":
+                if prediction is None:
+                    raise ValueError("Naive Bayes chưa xác định được chuyên mục. Hãy chọn Tất cả chuyên mục.")
+                category = prediction["category"]
+            results = self.index.search(search_query, k=k, category=category, exclude_id=exclude_id)
+        else:
+            SearchIndex.validate(search_query, k, category, self.index.category_names)
+            try:
+                keyword = self._keyword_candidates(intent, category, exclude_id)
+            except NoKnownTerms:
+                if mode == "keyword":
+                    raise
+                keyword = []
+            if mode == "keyword":
+                results = keyword[:k]
+            elif mode == "semantic":
+                results = self._semantic_search(intent, keyword, k, category, exclude_id)
+            else:
+                semantic = self._semantic_search(intent, keyword, RRF_DEPTH, category, exclude_id)
+                results = fuse(keyword[:RRF_DEPTH], semantic, k)
         return {
             "query": query, "prediction": prediction, "results": results,
             "search_query": search_query, "mode": mode,
+            "query_analysis": intent.as_dict(),
             "count": len(results), "category_filter": category,
             "elapsed_ms": round((perf_counter() - started) * 1000, 2),
         }
@@ -272,7 +297,7 @@ class SearchService:
             "elapsed_ms": round((perf_counter() - started) * 1000, 2),
         }
 
-    def similar(self, doc_id, k=5, mode="keyword"):
+    def similar(self, doc_id, k=5, mode="knn"):
         row = self.document(doc_id)
         return self.search(row["abstract"], k=k, exclude_id=doc_id, language=self.language, mode=mode)
 

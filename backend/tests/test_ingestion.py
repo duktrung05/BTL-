@@ -52,6 +52,8 @@ class IngestionTests(unittest.TestCase):
         ).decode()
         uploaded = service.import_upload("new.txt", encoded, "me_va_be")
         self.assertEqual(uploaded["uploaded_documents"], 1)
+        with self.assertRaises(ValueError):
+            service.search("Zorafenib QX-19", mode="knn")
         search = service.search("Zorafenib QX-19", mode="keyword")
         self.assertEqual(search["results"][0]["origin"], "upload")
         answer = service.answer("Zorafenib dùng trong phác đồ nào?", mode="keyword")

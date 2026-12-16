@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tìm kiến thức y khoa tiếng Việt theo từ khóa, ngữ nghĩa hoặc hybrid.">
+  <meta name="description" content="Phân loại chuyên mục bằng Naive Bayes và tìm tài liệu y khoa với KNN. Hỏi đáp RAG là tính năng nâng cao.">
   <title>MedFind · Tìm tài liệu y khoa</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
@@ -20,7 +20,17 @@
     .rag-meta,.rag-disclaimer{font-size:10px;line-height:1.7;color:var(--muted)}
     .rag-sources{display:grid;gap:8px;margin-top:14px}
     .rag-source{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:white;padding:10px 12px;color:var(--ink);font-size:11px;line-height:1.5}
-    .upload-panel{background:#eef3ea;border:1px solid #cfdbc8;border-radius:14px;margin:0 0 18px;padding:20px 22px}
+    .upload-panel{background:#eef3ea;border:1px solid #cfdbc8;border-radius:14px;margin:0 0 18px;padding:16px 20px}
+    .upload-panel summary{cursor:pointer;font-weight:600;font-size:14px}
+    .upload-panel[open] summary{margin-bottom:12px}
+    .flows{display:flex;gap:5px;border-radius:12px;background:#e8eee5;padding:5px;width:fit-content;margin-bottom:18px}
+    .flows button{background:none;border:0;border-radius:8px;padding:11px 18px;font-size:13px;font-weight:600;color:var(--body)}
+    .flows button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 5px #183e371a}
+    .flow-help{font-size:13px;line-height:1.65;color:var(--body);margin:0 0 18px}
+    .search-controls .secondary{background:var(--mint);color:var(--green);border:1px solid var(--line)}
+    .search-controls .secondary:hover{background:#dcead4}
+    .search-controls .filter-field{min-width:0}
+    @media(max-width:680px){.flows{width:100%}.flows button{flex:1;padding:10px 6px}.search-controls .filter-field{flex:1 1 100%}}
     .upload-heading{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:600}
     .upload-intro{margin:0 0 16px;color:var(--body);font-size:12px;line-height:1.6}
     .upload-grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr) auto;gap:12px;align-items:end}
@@ -43,12 +53,16 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="eyebrow"><span class="status-dot"></span> KHÁM PHÁ TÀI LIỆU Y KHOA</div>
       <h1 id="page-title">Từ điều bạn tìm,<br>đến tài liệu <em>liên quan.</em></h1>
-      <p class="intro">Thêm tài liệu tiếng Việt của bạn hoặc dùng kho có sẵn, sau đó đặt câu hỏi và nhận câu trả lời có nguồn đối chiếu.</p>
+      <p class="intro">Tra cứu tài liệu y khoa theo chủ đề, xem chuyên mục được gợi ý và đọc những đoạn gần nhất với nội dung bạn nhập.</p>
       <div class="collection"><strong id="doc-count">Đang kết nối…</strong><span>đoạn kiến thức tiếng Việt</span><span class="separator">/</span><span id="category-count">Đang tải chuyên mục…</span></div>
     </section>
-    <section class="upload-panel" id="upload-panel" aria-labelledby="upload-heading">
-      <h2 class="upload-heading" id="upload-heading">Tải tài liệu của bạn lên <span id="upload-count" class="upload-badge">0 đoạn</span></h2>
-      <p class="upload-intro">Chọn file, thêm vào kho RAG rồi đặt câu hỏi bên dưới.</p>
+    <div class="flows" role="group" aria-label="Chức năng tra cứu">
+      <button type="button" id="classic-flow" aria-pressed="true">Tìm kiếm · Naive Bayes + KNN</button>
+      <button type="button" id="rag-flow" aria-pressed="false">RAG nâng cao</button>
+    </div>
+    <details class="upload-panel" id="upload-panel" hidden>
+      <summary>Thêm tài liệu riêng vào RAG <span id="upload-count" class="upload-badge">0 đoạn</span></summary>
+      <p class="upload-intro">Tài liệu tải lên được tìm cùng kho gốc trong chế độ nâng cao.</p>
       <div class="upload-body">
         <div class="upload-grid">
           <div class="filter-field"><label for="upload-file">Chọn tài liệu ngoài</label><input id="upload-file" type="file" accept=".txt,.md,.csv,.json,.jsonl,.pdf,text/plain,text/csv,application/json,application/pdf"></div>
@@ -59,18 +73,20 @@
         <p id="upload-status" class="upload-status" role="status" aria-live="polite"></p>
         <div id="upload-list" class="upload-list"></div>
       </div>
-    </section>
+    </details>
     <section class="search-panel" aria-label="Tìm kiếm tài liệu">
+      <p id="flow-help" class="flow-help">Naive Bayes gợi ý chuyên mục. KNN tìm các đoạn gần nhất trong kho gốc theo độ tương đồng TF-IDF.</p>
       <form id="search-form">
-        <label for="query">Bạn đang quan tâm đến chủ đề nào?</label>
+        <label for="query" id="query-label">Bạn đang quan tâm đến chủ đề nào?</label>
         <textarea id="query" name="query" rows="2" maxlength="20000" required placeholder="Ví dụ: điều trị tăng huyết áp"></textarea>
         <p class="search-notice">Tìm trực tiếp trong kho tiếng Việt, không gửi truy vấn tới dịch vụ dịch. Nên nhập có dấu để tìm chính xác hơn.</p>
         <div class="search-controls">
-          <div class="filter-field"><label for="category">Chuyên mục</label><select id="category"><option value="">Tất cả chuyên mục</option></select></div>
-          <div class="filter-field mode-field"><label for="search-mode">Cách tìm</label><select id="search-mode"><option value="keyword">Từ khóa</option><option value="semantic" disabled>Ngữ nghĩa</option><option value="hybrid" disabled>Hybrid</option></select></div>
+          <div class="filter-field"><label for="category">Chuyên mục</label><select id="category"><option value="">Tất cả chuyên mục</option><option id="predicted" value="predicted">Theo dự đoán Naive Bayes</option></select></div>
+          <div class="filter-field mode-field" id="mode-field" hidden><label for="search-mode">Cách truy xuất</label><select id="search-mode"><option value="keyword">Từ khóa mở rộng</option><option value="semantic" disabled>Ngữ nghĩa</option><option value="hybrid" disabled>Hybrid</option></select></div>
           <div class="filter-field count-field"><label for="limit">Số kết quả</label><select id="limit"><option value="5">5 kết quả</option><option value="10">10 kết quả</option><option value="20">20 kết quả</option></select></div>
+          <div class="filter-field count-field" id="sources-field" hidden><label for="sources-limit">Số nguồn</label><select id="sources-limit"><option value="3">3 nguồn</option><option value="5" selected>5 nguồn</option><option value="8">8 nguồn</option></select></div>
           <button class="primary" id="search-button" type="submit">Tìm tài liệu <span aria-hidden="true">↗</span></button>
-          <button class="primary" id="rag-button" type="button">Trả lời RAG <span aria-hidden="true">✦</span></button>
+          <button class="primary" id="rag-button" type="button" hidden>Trả lời RAG <span aria-hidden="true">✦</span></button>
         </div>
       </form>
       <div class="examples"><span>Thử một chủ đề</span><button type="button" data-query="điều trị tăng huyết áp">Tim mạch</button><button type="button" data-query="điều trị loét dạ dày">Tiêu hóa</button><button type="button" data-query="ung thư vú và hóa trị">Ung thư</button><button type="button" data-query="động kinh và co giật">Thần kinh</button></div>
@@ -78,6 +94,7 @@
     <p class="use-notice">MedFind hỗ trợ tra cứu kiến thức sức khỏe. Kết quả tìm kiếm không thay thế tư vấn hoặc chẩn đoán y khoa.</p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
     <section id="search-output" hidden aria-label="Kết quả tìm kiếm">
+      <p id="query-focus" class="message" hidden></p>
       <div id="suggestion" class="suggestion"></div>
       <section id="rag-panel" class="rag-panel" hidden aria-labelledby="rag-title">
         <div class="rag-top"><div><span class="eyebrow">RETRIEVAL-AUGMENTED GENERATION</span><h2 id="rag-title">Câu trả lời từ tài liệu</h2></div><span id="rag-generator" class="tag"></span></div>
@@ -86,14 +103,14 @@
         <div id="rag-sources" class="rag-sources"></div>
         <p id="rag-disclaimer" class="rag-disclaimer"></p>
       </section>
-      <div class="results-heading"><div><span class="eyebrow">KẾT QUẢ KHÁM PHÁ</span><h2>Tài liệu liên quan</h2></div><span id="result-count"></span></div>
+      <div class="results-heading"><div><span class="eyebrow" id="result-method"></span><h2>Tài liệu liên quan</h2></div><span id="result-count"></span></div>
       <div id="results" class="results"></div>
       <p id="result-note" class="result-note"></p>
     </section>
     <section class="how-it-works" id="how-it-works" aria-label="Cách tìm kiếm hoạt động">
-      <div><span class="step">01</span><h3>Thêm dữ liệu</h3><p>Upload tài liệu riêng hoặc sử dụng trực tiếp kho 7.000 đoạn tiếng Việt có sẵn.</p></div>
-      <div><span class="step">02</span><h3>Đặt câu hỏi</h3><p>Hệ thống truy xuất đồng thời kho gốc và phần nội dung bạn vừa thêm.</p></div>
-      <div><span class="step">03</span><h3>Tìm và trả lời có nguồn</h3><p>Hybrid lấy các đoạn gần nhất; RAG tổng hợp câu trả lời và gắn citation để mở lại từng nguồn.</p></div>
+      <div><span class="step">01</span><h3>Phân loại · Naive Bayes</h3><p>Dự đoán chuyên mục của truy vấn. Bạn có thể dùng gợi ý này làm bộ lọc.</p></div>
+      <div><span class="step">02</span><h3>Biểu diễn · TF-IDF</h3><p>Chuyển truy vấn thành vector theo trọng số của từng từ trong kho gốc.</p></div>
+      <div><span class="step">03</span><h3>Truy xuất · KNN</h3><p>Xếp các đoạn theo độ tương đồng cosine từ cao đến thấp và trả về tối đa K kết quả.</p></div>
     </section>
   </main>
   <footer class="wrap"><span>MedFind · Đồ án phân loại & truy xuất văn bản</span><span>Nguồn: <a href="https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset" target="_blank" rel="noopener noreferrer">Vietnamese Medical Dataset</a> · Apache-2.0 (theo tác giả)</span><span id="source-dates"></span></footer>
