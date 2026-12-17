@@ -65,11 +65,11 @@ Naive Bayes thử 27 cấu hình:
 
 KNN dùng cosine chính xác trên vector TF-IDF chuẩn hóa L2. Vocabulary/IDF học từ train + validation. Khi đánh giá, chỉ mục chỉ chứa train + validation và dùng các đoạn test làm truy vấn; sau đó kho demo được mở rộng bằng các đoạn test mà không fit lại IDF. Model và chỉ mục được nạp lúc khởi động, không fit mỗi lượt tìm.
 
-Báo cáo hiện hành được sinh lại trong `backend/reports/`: `nb_experiments.json`, `nb_test_metrics.json`, `knn_metrics.json`, `verification.json`. Tỷ lệ cùng nhãn top-k chỉ là proxy, không phải độ liên quan do chuyên gia chấm. Kết quả NB trên đoạn đầy đủ cũng không đại diện trực tiếp cho truy vấn ngắn của người dùng.
+Báo cáo đánh giá kho tiếng Việt nằm trong `backend/reports/`: `nb_experiments.json`, `nb_test_metrics.json`, `knn_metrics.json`, `verification.json`. Tỷ lệ cùng nhãn top-k là chỉ số gián tiếp về độ liên quan. Kết quả Naive Bayes được đo trên các đoạn đầy đủ, còn truy vấn ngắn của người dùng có thể cho kết quả khác.
 
-**Các PDF, tài liệu trong `docs/`, bộ nhãn `full_judgments.csv`, báo cáo `retrieval_review/` và các báo cáo cũ chưa được sinh lại thuộc thí nghiệm tiếng Anh trước đây. Không dùng số liệu đó để đánh giá kho tiếng Việt.**
+Các số liệu trong phần này áp dụng cho kho tiếng Việt. Bộ nhãn `full_judgments.csv` và báo cáo `retrieval_review/` thuộc thí nghiệm tiếng Anh.
 
-## Kết quả chuyển dữ liệu ngày 02/12/2026
+## Kết quả chuẩn bị dữ liệu
 
 Đã đọc đủ 463.422 triplet, thu được 223.289 đoạn sạch không xung đột; lấy mẫu **7.000 đoạn thuộc 7 chuyên mục**, mỗi chuyên mục 1.000 đoạn. Split: **4.900 train / 1.050 validation / 1.050 test**. Audit không phát hiện trùng nội dung hoặc nhóm bài giữa các split.
 
@@ -144,7 +144,7 @@ cd backend
 python -m ml.evaluate_search
 ```
 
-Kết quả được ghi vào `reports/retrieval_review_vi/`, không ghi đè thí nghiệm tiếng Anh. Đây là proxy theo đồng xuất hiện cụm từ, chưa có bộ chấm liên quan độc lập. Có thể chấm `review_pool.csv` rồi dùng `--judgments <file.csv>`; nhãn trỏ tới tài liệu không thuộc kho hiện hành bị từ chối.
+Kết quả được ghi vào `reports/retrieval_review_vi/`. Bộ đánh giá dùng sự đồng xuất hiện của các cụm từ để ước lượng độ liên quan. Để đánh giá bằng nhãn thủ công, chấm `review_pool.csv` rồi dùng `--judgments <file.csv>`. Các nhãn phải trỏ tới tài liệu thuộc kho tiếng Việt.
 
 ## Kiểm tra và API
 
@@ -163,7 +163,7 @@ python scripts/verify_project.py
 - `POST /api/uploads` với JSON `{"filename":"note.txt","content_base64":"...","category":""}`
 - `DELETE /api/uploads/<upload_id>`
 
-`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. `/api/search` và `/api/similar` mặc định dùng `knn` trên kho gốc. Để tìm thêm tài liệu tải lên, chỉ định `keyword`, `semantic` hoặc `hybrid` tùy chỉ mục sẵn có. API trả `search_query` đã chuẩn hóa. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG, ngày tạo chỉ mục và metrics NB hiện hành.
+`category` tùy chọn; `k` từ 1 đến 20 cho tìm kiếm và 1 đến 8 cho RAG. `/api/search` và `/api/similar` mặc định dùng `knn` trên kho gốc. Để tìm thêm tài liệu tải lên, chỉ định `keyword`, `semantic` hoặc `hybrid` tùy chỉ mục sẵn có. API trả `search_query` đã chuẩn hóa. `generator` gồm `auto`, `extractive`, `ollama`; Ollama chỉ khả dụng khi cấu hình model. API `/api/meta` cung cấp số đoạn, danh sách chuyên mục động, nguồn, ngôn ngữ, trạng thái RAG và chỉ số đánh giá Naive Bayes.
 
 ## Cấu trúc chính
 
@@ -180,4 +180,4 @@ backend/server.py                     # HTTP API và frontend
 frontend/                             # giao diện tra cứu tiếng Việt
 ```
 
-Pipeline chỉ phục vụ kho tiếng Việt. Mã tải/xử lý dữ liệu tiếng Anh, bộ dịch MyMemory và script PDF gắn số liệu cũ đã được loại bỏ. `ml/query.py` xử lý truy vấn trực tiếp; `verify_project.py` kiểm chứng các chế độ khả dụng sau khi build xong chỉ mục.
+Pipeline phục vụ kho tiếng Việt. `ml/query.py` chuẩn hóa truy vấn. `verify_project.py` kiểm chứng các chế độ tìm kiếm dựa trên chỉ mục đã tạo.
