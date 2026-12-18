@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đánh giá mô hình · MedFind</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/evaluation.js"></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">m<span>+</span></span>MedFind<span class="brand-note">Y khoa tiếng Việt</span></a>
+    <nav class="page-actions" aria-label="Tiện ích">
+      <label class="present"><input type="checkbox" id="present"> Chữ lớn</label>
+      <a class="course-label" href="/">← Quay lại tra cứu</a>
+    </nav>
+  </header>
+  <main class="wrap report">
+    <section class="hero">
+      <div class="eyebrow">KẾT QUẢ THỰC NGHIỆM</div>
+      <h1>Đánh giá <em>mô hình</em></h1>
+      <p class="intro">Phân loại chuyên mục, tìm đoạn cùng nhãn và tìm đúng chủ đề là ba bài toán có cách chấm điểm riêng.</p>
+    </section>
+    <nav class="report-nav" aria-label="Mục đánh giá">
+      <a href="#classification">01 · Naive Bayes</a>
+      <a href="#neighbors">02 · KNN</a>
+      <a href="#compare">03 · So sánh truy xuất</a>
+    </nav>
+    <p id="report-status" role="status">Đang đọc báo cáo…</p>
+    <section class="report-panel" id="classification">
+      <h2>Naive Bayes phân loại đúng bao nhiêu?</h2>
+      <p id="nb-description"></p>
+      <div id="nb-metrics" class="metrics"></div>
+      <div class="chart-heading">
+        <h3>Điểm theo chuyên mục</h3>
+        <label>Chỉ số <select id="metric"><option value="f1">F1-score</option><option value="precision">Precision</option><option value="recall">Recall</option></select></label>
+      </div>
+      <div id="class-bars" aria-live="polite"></div>
+      <p class="caption" id="metric-note"></p>
+      <details id="matrix-panel" hidden>
+        <summary>Ma trận nhầm lẫn</summary>
+        <p>Hàng là nhãn thật, cột là nhãn dự đoán. Ô xanh trên đường chéo đếm số mẫu đúng. Ô màu cam biểu thị các trường hợp nhầm.</p>
+        <div class="scroll-table" id="matrix"></div>
+        <p id="confusion-note"></p>
+      </details>
+    </section>
+    <section class="report-panel" id="neighbors">
+      <h2>KNN tìm được bao nhiêu đoạn cùng nhãn?</h2>
+      <p id="knn-description"></p>
+      <div id="knn-metrics" class="metrics"></div>
+      <p class="caption">Top 1 đo tỷ lệ truy vấn có kết quả đầu cùng chuyên mục. Same Label@5 đo tỷ lệ cùng chuyên mục trung bình trong 5 kết quả đầu. Hai chỉ số này chưa cho biết đoạn văn có trả lời đúng câu hỏi hay không.</p>
+    </section>
+    <section class="report-panel" id="compare">
+      <h2>So sánh các cách truy xuất</h2>
+      <p id="compare-description"></p>
+      <div id="comparison" class="scroll-table"></div>
+      <p class="insight" id="difference"></p>
+      <p class="caption">Precision@5 đo tỷ lệ khớp trong 5 kết quả đầu. Recall@10 đo phần tài liệu khớp trong kho được tìm thấy ở 10 vị trí đầu. MRR@10 là trung bình nghịch đảo thứ hạng của kết quả khớp đầu tiên, tính 0 nếu cả 10 đều trượt.</p>
+      <details>
+        <summary>Xem số đoạn khớp trong Top 5 theo từng câu hỏi</summary>
+        <div id="cases" class="scroll-table"></div>
+      </details>
+    </section>
+    <p class="caption">Số liệu lấy từ báo cáo đã chạy ngoại tuyến trong backend/reports. Tài liệu cá nhân tải lên không làm thay đổi các điểm này. Đây là đánh giá kỹ thuật, chưa kiểm định độ chính xác y khoa.</p>
+  </main>
+</body>
+</html>

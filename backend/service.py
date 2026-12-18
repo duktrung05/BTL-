@@ -16,7 +16,7 @@ from ml.simple_ml import SparseTextVectorizer
 from ml.semantic import DenseIndex, MiniLM, corpus_signature
 from ml.query import prepare_query
 from ml.query_intent import QueryIntent, analyze_query
-from ml.rag import DISCLAIMER, RAGGenerator, build_evidence
+from ml.rag import CITATION, DISCLAIMER, RAGGenerator, build_evidence
 from ml.ingestion import UploadedDenseIndex, UploadedStore
 
 
@@ -243,7 +243,7 @@ class SearchService:
                 if prediction is None:
                     raise ValueError("Naive Bayes chưa xác định được chuyên mục. Hãy chọn Tất cả chuyên mục.")
                 category = prediction["category"]
-            results = self.index.search(search_query, k=k, category=category, exclude_id=exclude_id)
+            results = self.index.search(search_query, k=k, category=category, exclude_id=exclude_id, explain=True)
         else:
             SearchIndex.validate(search_query, k, category, self.index.category_names)
             try:
@@ -278,14 +278,27 @@ class SearchService:
             raise ValueError("RAG sử dụng từ 1 đến 8 nguồn.")
         retrieval_mode = mode or ("hybrid" if self.dense_index is not None else "keyword")
         started = perf_counter()
-        retrieval = self.search(query, k=k, category=category, language=language, mode=retrieval_mode)
+        try:
+            retrieval = self.search(query, k=k, category=category, language=language, mode=retrieval_mode)
+        except NoKnownTerms:
+            text = prepare_query(query, language)
+            retrieval = {"query": query, "search_query": text, "mode": retrieval_mode,
+                         "prediction": None, "results": [], "count": 0, "category_filter": category,
+                         "query_analysis": analyze_query(text).as_dict(), "elapsed_ms": round((perf_counter() - started) * 1000, 2)}
         evidence = build_evidence(retrieval["results"], self._documents, self.index.category_names)
         generated = self.rag_generator.generate(retrieval["search_query"], evidence, requested=generator)
+        cited = {int(n) for n in CITATION.findall(generated.text)}
+        passages = {p["number"]: p["excerpt"] for p in generated.passages if p["number"] in cited}
+        for item in evidence:
+            if item["number"] in passages:
+                item["passage"] = passages[item["number"]]
         return {
             "query": query,
             "search_query": retrieval["search_query"],
             "answer": generated.text,
-            "citations": evidence,
+            "abstained": generated.used == "none",
+            "cited_numbers": sorted(cited),
+            "citations": evidence if cited else [],
             "retrieval": retrieval,
             "generator": {
                 "requested": generator,

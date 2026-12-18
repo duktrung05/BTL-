@@ -62,6 +62,47 @@ class RAGTests(unittest.TestCase):
         self.assertIn("Ollama", result.fallback_reason)
         self.assertIn("[1]", result.text)
 
+    def test_weak_overlap_rejected_before_ollama(self):
+        generator = RAGGenerator(ollama_model="test", opener=lambda *a, **kw: self.fail("LLM called"))
+        for question, passage in [
+            ("Cách cài trình biên dịch Rust trên Ubuntu?", "Niềng răng mắc cài trong suốt."),
+            ("Thủ đô của sao Hỏa là thành phố nào?", "Bệnh viện ở thủ đô có cơ sở tại thành phố."),
+            ("Khi nào đi khám thai lần đầu?", "Khám thai lần đầu giúp đánh giá nguy cơ."),
+            ("Chi phí điều trị tăng huyết áp bao nhiêu tiền?", "Điều trị tăng huyết áp cần theo dõi."),
+            ("Trẻ sơ sinh bị sốt cần làm gì?", "Người lớn bị sốt cần nghỉ ngơi."),
+            ("Hồ sơ bệnh nhân ZQX-88771", "Hồ sơ bệnh nhân ZQX-88772 được lưu tại đây."),
+            ("Huyết áp cao", "Huyết áp thấp cần được theo dõi."),
+        ]:
+            with self.subTest(question=question):
+                result = generator.generate(question, [{"number": 1, "excerpt": passage}])
+                self.assertEqual(result.used, "none")
+                self.assertNotIn("[1]", result.text)
+
+    def test_unknown_query_returns_abstention_without_search_error(self):
+        response = self.service.answer("xyzzyqwerty", mode="keyword")
+        self.assertTrue(response["abstained"])
+        self.assertEqual(response["citations"], [])
+        self.assertEqual(response["retrieval"]["count"], 0)
+
+    def test_source_numbers_and_exact_spans_survive_filtering(self):
+        evidence = [{"number": 1, "excerpt": "Hướng dẫn sử dụng thực phẩm."},
+                    {"number": 3, "excerpt": "Nội dung khác. Chăm sóc trước sinh từ giai đoạn đầu thai kỳ."}]
+        result = RAGGenerator(ollama_model="").generate("Lúc nào đi khám thai lần đầu?", evidence)
+        self.assertIn("[3]", result.text)
+        self.assertNotIn("[1]", result.text)
+        self.assertIn(result.passages[0]["excerpt"], evidence[1]["excerpt"])
+
+    def test_citations_point_to_source_substrings(self):
+        result = self.service.answer("chăm sóc trẻ sơ sinh", mode="keyword")
+        self.assertFalse(result["abstained"])
+        self.assertEqual(result["cited_numbers"], [1])
+        for item in result["citations"]:
+            if item["number"] in result["cited_numbers"]:
+                self.assertIn(item["passage"], self.documents[item["id"]]["abstract"])
+                self.assertIn(item["passage"], result["answer"])
+            else:
+                self.assertNotIn("passage", item)
+
     def test_invalid_generator_and_source_count(self):
         with self.assertRaises(ValueError):
             self.service.answer("trẻ sơ sinh", k=0)

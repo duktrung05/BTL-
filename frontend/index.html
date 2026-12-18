@@ -7,53 +7,21 @@
   <title>MedFind · Tìm tài liệu y khoa</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
-  <style>
-    .search-notice{font-size:11px;line-height:1.7;color:var(--muted);margin:8px 0 0}
-    .search-controls{flex-wrap:wrap}
-    .search-controls .mode-field{flex:1 1 155px}
-    .search-controls .count-field{flex:0 1 125px}
-    .use-notice{font-size:12px;line-height:1.6;color:var(--body);margin:14px 0 0}
-    .matched-passage{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--line);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
-    .rag-panel{margin:24px 0 4px;padding:24px;border:1px solid #bfcfb7;border-radius:14px;background:#f0f5eb}
-    .rag-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .rag-answer{white-space:pre-wrap;font-size:14px;line-height:1.85;color:var(--body);margin:14px 0}
-    .rag-meta,.rag-disclaimer{font-size:10px;line-height:1.7;color:var(--muted)}
-    .rag-sources{display:grid;gap:8px;margin-top:14px}
-    .rag-source{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:white;padding:10px 12px;color:var(--ink);font-size:11px;line-height:1.5}
-    .upload-panel{background:#eef3ea;border:1px solid #cfdbc8;border-radius:14px;margin:0 0 18px;padding:16px 20px}
-    .upload-panel summary{cursor:pointer;font-weight:600;font-size:14px}
-    .upload-panel[open] summary{margin-bottom:12px}
-    .flows{display:flex;gap:5px;border-radius:12px;background:#e8eee5;padding:5px;width:fit-content;margin-bottom:18px}
-    .flows button{background:none;border:0;border-radius:8px;padding:11px 18px;font-size:13px;font-weight:600;color:var(--body)}
-    .flows button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 5px #183e371a}
-    .flow-help{font-size:13px;line-height:1.65;color:var(--body);margin:0 0 18px}
-    .search-controls .secondary{background:var(--mint);color:var(--green);border:1px solid var(--line)}
-    .search-controls .secondary:hover{background:#dcead4}
-    .search-controls .filter-field{min-width:0}
-    @media(max-width:680px){.flows{width:100%}.flows button{flex:1;padding:10px 6px}.search-controls .filter-field{flex:1 1 100%}}
-    .upload-heading{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:600}
-    .upload-intro{margin:0 0 16px;color:var(--body);font-size:12px;line-height:1.6}
-    .upload-grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr) auto;gap:12px;align-items:end}
-    .upload-grid input[type=file]{width:100%;min-height:41px;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;font-size:11px}
-    .upload-help,.upload-status{font-size:10px;line-height:1.7;color:var(--muted)}
-    .upload-list{display:grid;gap:7px;margin-top:12px}
-    .upload-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;background:white;border:1px solid var(--line);border-radius:8px;font-size:10px}
-    .upload-item button{border:0;background:none;color:#9a3f2d;text-decoration:underline;font-size:10px}
-    .upload-badge{margin-left:7px;background:#dcead4;color:#356037;border-radius:4px;padding:3px 6px;font-size:9px}
-    @media(max-width:680px){.upload-grid{grid-template-columns:1fr}.upload-grid .primary{width:100%}}
-  </style>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header class="site-header wrap">
     <a class="brand" href="/" aria-label="MedFind, trang chủ"><span class="brand-mark" aria-hidden="true">m<span>+</span></span>MedFind<span class="brand-note">Y khoa tiếng Việt</span></a>
-    <span class="course-label">Tra cứu sức khỏe</span>
+    <nav class="page-actions" aria-label="Tiện ích">
+      <label class="present"><input type="checkbox" id="present"> Chữ lớn</label>
+      <a class="course-label" href="/evaluation">Đánh giá mô hình ↗</a>
+    </nav>
   </header>
   <main class="wrap">
     <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow"><span class="status-dot"></span> KHÁM PHÁ TÀI LIỆU Y KHOA</div>
-      <h1 id="page-title">Từ điều bạn tìm,<br>đến tài liệu <em>liên quan.</em></h1>
-      <p class="intro">Tra cứu tài liệu y khoa theo chủ đề, xem chuyên mục được gợi ý và đọc những đoạn gần nhất với nội dung bạn nhập.</p>
+      <div class="eyebrow"><span class="status-dot"></span> MEDFIND · TRA CỨU TIẾNG VIỆT</div>
+      <h1 id="page-title">Tra cứu <em>tài liệu y khoa</em></h1>
+      <p class="intro">Tìm theo chủ đề, xem cách mô hình xếp hạng hoặc đặt câu hỏi có nguồn đối chiếu.</p>
       <div class="collection"><strong id="doc-count">Đang kết nối…</strong><span>đoạn kiến thức tiếng Việt</span><span class="separator">/</span><span id="category-count">Đang tải chuyên mục…</span></div>
     </section>
     <div class="flows" role="group" aria-label="Chức năng tra cứu">
@@ -79,7 +47,7 @@
       <form id="search-form">
         <label for="query" id="query-label">Bạn đang quan tâm đến chủ đề nào?</label>
         <textarea id="query" name="query" rows="2" maxlength="20000" required placeholder="Ví dụ: điều trị tăng huyết áp"></textarea>
-        <p class="search-notice">Tìm trực tiếp trong kho tiếng Việt, không gửi truy vấn tới dịch vụ dịch. Nên nhập có dấu để tìm chính xác hơn.</p>
+        <p class="search-notice">Nhập tiếng Việt có dấu để tìm chính xác hơn. Nhấn Ctrl + Enter để gửi.</p>
         <div class="search-controls">
           <div class="filter-field"><label for="category">Chuyên mục</label><select id="category"><option value="">Tất cả chuyên mục</option><option id="predicted" value="predicted">Theo dự đoán Naive Bayes</option></select></div>
           <div class="filter-field mode-field" id="mode-field" hidden><label for="search-mode">Cách truy xuất</label><select id="search-mode"><option value="keyword">Từ khóa mở rộng</option><option value="semantic" disabled>Ngữ nghĩa</option><option value="hybrid" disabled>Hybrid</option></select></div>
@@ -89,11 +57,11 @@
           <button class="primary" id="rag-button" type="button" hidden>Trả lời RAG <span aria-hidden="true">✦</span></button>
         </div>
       </form>
-      <div class="examples"><span>Thử một chủ đề</span><button type="button" data-query="điều trị tăng huyết áp">Tim mạch</button><button type="button" data-query="điều trị loét dạ dày">Tiêu hóa</button><button type="button" data-query="ung thư vú và hóa trị">Ung thư</button><button type="button" data-query="động kinh và co giật">Thần kinh</button></div>
+      <div class="examples"><span>Truy vấn mẫu</span><button type="button" data-query="điều trị tăng huyết áp">Tăng huyết áp</button><button type="button" data-query="chăm sóc trẻ sơ sinh">Trẻ sơ sinh</button><button type="button" data-query="Vừa biết có bầu thì lúc nào nên đi khám thai lần đầu?">Khám thai lần đầu</button><button type="button" data-query="cải thiện giấc ngủ ở người cao tuổi">Giấc ngủ</button></div>
     </section>
     <p class="use-notice">MedFind hỗ trợ tra cứu kiến thức sức khỏe. Kết quả tìm kiếm không thay thế tư vấn hoặc chẩn đoán y khoa.</p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
-    <section id="search-output" hidden aria-label="Kết quả tìm kiếm">
+    <section id="search-output" tabindex="-1" hidden aria-label="Kết quả tìm kiếm">
       <p id="query-focus" class="message" hidden></p>
       <div id="suggestion" class="suggestion"></div>
       <section id="rag-panel" class="rag-panel" hidden aria-labelledby="rag-title">
@@ -103,7 +71,7 @@
         <div id="rag-sources" class="rag-sources"></div>
         <p id="rag-disclaimer" class="rag-disclaimer"></p>
       </section>
-      <div class="results-heading"><div><span class="eyebrow" id="result-method"></span><h2>Tài liệu liên quan</h2></div><span id="result-count"></span></div>
+      <div class="results-heading"><div><span class="eyebrow" id="result-method"></span><h2 id="results-title">Tài liệu liên quan</h2></div><span id="result-count"></span></div>
       <div id="results" class="results"></div>
       <p id="result-note" class="result-note"></p>
     </section>

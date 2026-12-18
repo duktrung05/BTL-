@@ -2,7 +2,7 @@
 
 Luồng chính của MedFind là **tìm kiếm tài liệu bằng Naive Bayes và KNN**. Naive Bayes dự đoán chuyên mục; KNN trả về các đoạn có vector TF-IDF gần truy vấn nhất theo cosine. **RAG nâng cao** là chức năng bổ sung để hỏi đáp có nguồn và tra cứu thêm tài liệu tải lên. Nguồn mặc định là [mtue29/vietnamese-medical-dataset](https://huggingface.co/datasets/mtue29/vietnamese-medical-dataset).
 
-Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. Luồng RAG luôn trả nguồn để đối chiếu; mặc định tổng hợp trích xuất offline và có thể dùng LLM Ollama chạy cục bộ.
+Đây là tra cứu đoạn bài viết sức khỏe, không phải tìm abstract nghiên cứu hay hệ thống chẩn đoán. RAG trích xuất ngoại tuyến hoặc dùng Ollama cục bộ. Khi thiếu bằng chứng, hệ thống báo rõ và giữ riêng các đoạn đã tìm thấy để đối chiếu.
 
 ## Chạy demo
 
@@ -19,6 +19,8 @@ Mở <http://127.0.0.1:8000>. Lần chuẩn bị đầu tải khoảng 1,04 GB d
 
 - Nhập tiếng Việt có dấu, ví dụ `chăm sóc trẻ sơ sinh`, `thực phẩm giàu vitamin`, `điều trị tăng huyết áp`.
 - Trong **Tìm kiếm · Naive Bayes + KNN**, mặc định KNN tìm toàn kho gốc. Chọn **Theo dự đoán Naive Bayes** để tự động giới hạn KNN vào chuyên mục dự đoán cho mỗi truy vấn, hoặc chọn trực tiếp một chuyên mục. Điểm Naive Bayes mô tả dự đoán chuyên mục; điểm cosine mô tả độ giống giữa hai vector.
+- Mở biểu đồ Naive Bayes để xem xác suất của từng chuyên mục. Mở **Vì sao KNN xếp đoạn này…** để xem tích hai trọng số TF-IDF đã chuẩn hóa L2 cho từng từ chung. Tám từ đóng góp cao nhất được liệt kê riêng, phần còn lại được cộng gộp.
+- Chọn **Chữ lớn** khi trình chiếu. Mở **Đánh giá mô hình** ở đầu trang để xem điểm theo lớp, ma trận nhầm lẫn và so sánh truy xuất.
 - Đọc nội dung hoặc tìm tài liệu tương tự; hệ thống loại chính đoạn vừa chọn khỏi kết quả tương tự.
 - Chuyển sang **RAG nâng cao** để chọn phương pháp truy xuất và số nguồn. **Tìm nguồn** chỉ hiển thị kết quả; **Trả lời RAG** tạo câu trả lời có trích dẫn bằng chính phương pháp đã chọn.
 - Không gọi MyMemory cho kho tiếng Việt. API nhận `lang=auto` hoặc `lang=vi`; `lang=en` trả lỗi rõ ràng.
@@ -69,6 +71,16 @@ Báo cáo đánh giá kho tiếng Việt nằm trong `backend/reports/`: `nb_exp
 
 Các số liệu trong phần này áp dụng cho kho tiếng Việt. Bộ nhãn `full_judgments.csv` và báo cáo `retrieval_review/` thuộc thí nghiệm tiếng Anh.
 
+### Trang đánh giá
+
+Trang `/evaluation` đọc các báo cáo ngoại tuyến qua `GET /api/evaluation`. Chạy lại phép so sánh sau khi thay chỉ mục bằng lệnh sau trong thư mục `backend`.
+
+```bash
+python -m ml.compare_demo
+```
+
+Lệnh ghi `reports/demo_comparison.json` bằng cùng tập câu hỏi test trong `data/evaluation/retrieval_queries_vi.json` và cùng kho gốc, loại tài liệu tải lên. Hai chế độ ngữ nghĩa và Hybrid chỉ được đo khi đã có chỉ mục MiniLM. KNN lọc theo dự đoán vẫn dùng toàn kho làm mẫu số cho Recall@10. Một đoạn được tính là khớp khi nội dung đáp ứng mọi nhóm mẫu của câu hỏi. Điểm này chỉ ước lượng mức liên quan trên tập nhỏ và khác với tỷ lệ trùng nhãn chuyên mục của KNN.
+
 ## Kết quả chuẩn bị dữ liệu
 
 Đã đọc đủ 463.422 triplet, thu được 223.289 đoạn sạch không xung đột; lấy mẫu **7.000 đoạn thuộc 7 chuyên mục**, mỗi chuyên mục 1.000 đoạn. Split: **4.900 train / 1.050 validation / 1.050 test**. Audit không phát hiện trùng nội dung hoặc nhóm bài giữa các split.
@@ -116,6 +128,10 @@ Nếu đã có dữ liệu processed, có thể chỉ chạy `python -m ml.build
 ## Luồng RAG
 
 `POST /api/answer` thực hiện lần lượt: chuẩn hóa câu hỏi tiếng Việt, truy xuất Hybrid (hoặc TF-IDF nếu chưa có chỉ mục ngữ nghĩa), tạo context có đánh số, sinh câu trả lời và kiểm tra citation. Mặc định hệ thống dùng bộ sinh trích xuất offline nên chạy được mà không cần khóa API hay Internet.
+
+Bộ lọc bằng chứng kiểm tra các đoạn gồm tối đa ba câu liên tiếp trước khi gọi bộ sinh. Hệ thống đối chiếu chủ đề, đối tượng, từ đồng nghĩa, mã định danh và dấu hiệu trả lời các ý như thời điểm hoặc chi phí. Ngưỡng khớp từ sau chuẩn hóa là 50% khi có chủ đề hoặc đối tượng bắt buộc, 85% nếu thiếu các tín hiệu đó. Đây là quy tắc kinh nghiệm, có thể bỏ sót cách diễn đạt khác hoặc giữ câu chỉ gần đúng chủ đề.
+
+Nếu thiếu bằng chứng, API trả `abstained=true`, `generator.used="none"` và danh sách trích dẫn rỗng. Các ứng viên vẫn nằm trong `retrieval.results`. Khi có câu trả lời, `cited_numbers` chỉ ra nguồn thực sự dùng trong `citations`. Bấm số trích dẫn để xem phần `passage` được tô sáng trong văn bản gốc.
 
 ### Thêm dữ liệu riêng
 

@@ -81,9 +81,26 @@ class RetrievalTests(unittest.TestCase):
         query = "chăm sóc trẻ sơ sinh"
         result = service.search(query, k=3)
         self.assertEqual(result["prediction"], predict_category(self.bundle, query))
-        self.assertEqual(result["results"], self.index.search(query, k=3))
+        plain = [{k: v for k, v in row.items() if k != "explanation"} for row in result["results"]]
+        self.assertEqual(plain, self.index.search(query, k=3))
+        for row in result["results"]:
+            terms = row["explanation"]["terms"]
+            self.assertTrue(terms)
+            for item in terms:
+                self.assertIn(item["term"], query.split())
+                self.assertEqual(item["contribution"], item["query_weight"] * item["document_weight"])
+            self.assertAlmostEqual(sum(t["contribution"] for t in terms), row["similarity"], places=6)
         self.assertNotIn("answer", result)
         self.assertTrue(service.search(query, mode="keyword")["query_analysis"]["focus"])
+
+    def test_long_explanation_preserves_cosine(self):
+        text = "chăm sóc trẻ sơ sinh dinh dưỡng giấc ngủ vitamin canxi"
+        docs = [dict(row, abstract=text) for row in self.documents]
+        row = SearchIndex.build(docs, docs).search(text, explain=True)[0]
+        info = row["explanation"]
+        self.assertEqual(len(info["terms"]), 8)
+        self.assertGreater(info["remaining"], 0)
+        self.assertAlmostEqual(sum(t["contribution"] for t in info["terms"]) + info["remaining"], 1)
 
 
 if __name__ == "__main__":

@@ -50,6 +50,18 @@ class ServerTests(unittest.TestCase):
         for path in ("/app.js", "/style.css", "/api/health", "/api/meta"):
             self.assertEqual(self.read(path)[0], 200)
 
+    def test_evaluation_page_and_metrics(self):
+        self.assertIn(b"evaluation.js", self.read("/evaluation")[1])
+        self.assertEqual(self.read("/evaluation.js")[0], 200)
+        reports = json.loads(self.read("/api/evaluation")[1])
+        nb = reports["nb"]
+        self.assertEqual(sum(map(sum, reports["matrix"])), nb["test_records"])
+        self.assertEqual(len(reports["matrix"]), len(nb["class_order"]))
+        comparison = reports["comparison"]
+        for mode, metrics in comparison["summary"].items():
+            values = [row["metrics"][mode]["precision_at_5"] for row in comparison["rows"]]
+            self.assertAlmostEqual(sum(values) / len(values), metrics["precision_at_5"], places=6)
+
     def test_search_detail_and_similar(self):
         _, body, _ = self.read("/api/search?" + urlencode({"q": "trẻ sơ sinh", "k": 5}))
         data = json.loads(body)

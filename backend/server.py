@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from evaluation import evaluation_reports
 from service import SearchService, SearchModeUnavailable
 from ml.rag import GenerationUnavailable
 
@@ -57,6 +58,8 @@ def make_handler(service):
             try:
                 if path == "/api/health":
                     return self.send_json(200, {"status": "ok", "application": "medfind", "documents": service.metadata()["documents"]})
+                if path == "/api/evaluation":
+                    return self.send_json(200, evaluation_reports())
                 if path == "/api/meta":
                     return self.send_json(200, service.metadata())
                 if path == "/api/uploads":
@@ -69,7 +72,8 @@ def make_handler(service):
                     return self.send_json(200, service.similar(arg("id"), k=int(arg("k", "5")), mode=arg("mode", "knn")))
                 if path.startswith("/api/documents/"):
                     return self.send_json(200, service.document(path.removeprefix("/api/documents/")))
-                static = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+                static = {"/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css",
+                          "/evaluation.js": "evaluation.js", "/evaluation": "evaluation.html"}
                 if path not in static:
                     return self.send_json(404, {"error": "Không tìm thấy đường dẫn."})
                 target = FRONTEND / static[path]

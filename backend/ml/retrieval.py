@@ -1,6 +1,7 @@
 """Exact k-nearest-neighbour retrieval over L2-normalized TF-IDF vectors."""
 
 from collections import defaultdict
+from functools import cached_property
 from heapq import nsmallest
 from math import sqrt
 
@@ -66,7 +67,23 @@ class SearchIndex:
         if category and category not in categories:
             raise ValueError("Chuyên mục không hợp lệ.")
 
-    def search(self, text, k=5, category=None, exclude_id=None):
+    @cached_property
+    def feature_names(self):
+        return self.vectorizer.get_feature_names()
+
+    def _explain(self, query, doc_id):
+        # Recompute only the selected rows, using the same fitted vocabulary and L2 norm.
+        document = normalize(self.vectorizer.transform([self.documents[doc_id]["abstract"]])[0])
+        terms = [
+            {"term": self.feature_names[i], "query_weight": query[i],
+             "document_weight": document[i], "contribution": query[i] * document[i]}
+            for i in query.keys() & document.keys()
+        ]
+        terms.sort(key=lambda item: (-item["contribution"], item["term"]))
+        return {"terms": terms[:8], "shared_count": len(terms),
+                "remaining": sum(item["contribution"] for item in terms[8:])}
+
+    def search(self, text, k=5, category=None, exclude_id=None, *, explain=False):
         self.validate(text, k, category, self.category_names)
         query = normalize(self.vectorizer.transform([text])[0])
         if not query:
@@ -80,7 +97,11 @@ class SearchIndex:
                     continue
                 scores[doc_id] += weight * document_weight
         best = nsmallest(k, scores, key=lambda doc_id: (-scores[doc_id], doc_id))
-        return [self.summarize(doc_id, min(1.0, scores[doc_id])) for doc_id in best if scores[doc_id] > 0]
+        results = [self.summarize(doc_id, min(1.0, scores[doc_id])) for doc_id in best if scores[doc_id] > 0]
+        if explain:
+            for result in results:
+                result["explanation"] = self._explain(query, result["id"])
+        return results
 
     def summarize(self, doc_id, similarity):
         row = self.documents[doc_id]
